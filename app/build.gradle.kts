@@ -14,18 +14,22 @@ android {
         applicationId = "com.surdoplay.app"
         minSdk = 31
         targetSdk = 35
-        versionCode = (System.getenv("APP_VERSION_CODE")?.toIntOrNull()) ?: 1
-        versionName = System.getenv("APP_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.0"
+        versionCode = (System.getenv("APP_VERSION_CODE")?.toIntOrNull()) ?: 2
+        versionName = System.getenv("APP_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        // Strip unused Material/Compose locale strings to minimize APK size
+        resourceConfigurations += listOf("en")
+
         ndk {
             abiFilters += listOf("arm64-v8a")
+            debugSymbolLevel = "NONE"
         }
 
         externalNativeBuild {
             cmake {
-                cppFlags += listOf("-std=c++17", "-O3", "-ffast-math")
+                cppFlags += listOf("-std=c++17", "-O3", "-ffast-math", "-fvisibility=hidden", "-fno-rtti")
                 arguments += listOf("-DANDROID_STL=c++_shared")
             }
         }
@@ -98,7 +102,15 @@ android {
 
     packaging {
         resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += listOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "/META-INF/*.version",
+                "DebugProbesKt.bin",
+                "kotlin-tooling-metadata.json"
+            )
+        }
+        jniLibs {
+            useLegacyPackaging = false
         }
     }
 }
@@ -114,7 +126,6 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-    implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)

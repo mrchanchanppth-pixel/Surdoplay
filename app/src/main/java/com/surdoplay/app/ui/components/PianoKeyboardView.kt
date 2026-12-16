@@ -24,30 +24,146 @@ import androidx.compose.ui.unit.dp
 import com.surdoplay.app.data.model.PianoMath
 import com.surdoplay.app.ui.theme.SurdoColors
 
+private data class KeyGeom(val midi: Int, val rect: Rect)
+
+private class KeyLayoutCache {
+    var width: Float = -1f
+    var height: Float = -1f
+    var showFeltStrip: Boolean = true
+    var whiteNotes: List<Int> = emptyList()
+    var whites: List<KeyGeom> = emptyList()
+    var blacks: List<KeyGeom> = emptyList()
+    var topInset: Float = 0f
+
+    // Pre-allocated gradient brushes reused across all keys every frame (zero GC churn at 90Hz+)
+    var feltBgBrush: Brush = Brush.verticalGradient(listOf(Color(0xFF1A1A1D), Color(0xFF0A0A0C)))
+    var whiteIdleBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.WhiteKeyTop, SurdoColors.WhiteKeyBottom))
+    var whitePressedBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.WhiteKeyPressedTop, SurdoColors.WhiteKeyPressedBottom))
+    var whiteHighlightBrush: Brush = Brush.verticalGradient(listOf(Color(0xFF158BFF), SurdoColors.AppleBlue))
+    var whiteHighlightPressedBrush: Brush = Brush.verticalGradient(listOf(Color(0xFF006AE0), Color(0xFF0A84FF)))
+    var blackIdleBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.BlackKeyTop, SurdoColors.BlackKeyBottom))
+    var blackPressedBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.BlackKeyPressedTop, SurdoColors.BlackKeyPressedBottom))
+    var blackHighlightBrush: Brush = Brush.verticalGradient(listOf(Color(0xFF0A84FF), Color(0xFF005EC2)))
+    var shadowIdleBrush: Brush = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.14f), Color.Transparent))
+    var shadowPressedBrush: Brush = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.28f), Color.Transparent))
+    var specularIdleBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.BlackKeySpecular.copy(alpha = 0.55f), Color.Transparent))
+    var specularPressedBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.BlackKeySpecular.copy(alpha = 0.25f), Color.Transparent))
+
+    fun ensureUpdated(w: Float, h: Float, notes: List<Int>, felt: Boolean) {
+        if (w == width && h == height && felt == showFeltStrip && notes == whiteNotes) return
+        width = w
+        height = h
+        showFeltStrip = felt
+        whiteNotes = notes
+        if (notes.isEmpty() || w <= 0f || h <= 0f) {
+            whites = emptyList()
+            blacks = emptyList()
+            topInset = 0f
+            return
+        }
+        topInset = if (felt) h * 0.032f else 0f
+        val keyHeight = h - topInset
+        val whiteWidth = w / notes.size.toFloat()
+        val blackWidth = whiteWidth * 0.62f
+        val blackHeight = keyHeight * 0.61f
+
+        val nextWhites = ArrayList<KeyGeom>(notes.size)
+        val nextBlacks = ArrayList<KeyGeom>(notes.size)
+
+        notes.forEachIndexed { idx, midi ->
+            val left = idx * whiteWidth
+            nextWhites += KeyGeom(midi, Rect(left, topInset, left + whiteWidth, h))
+            val nextMidi = midi + 1
+            if (PianoMath.isBlackKey(nextMidi) && idx < notes.size - 1) {
+                val blackLeft = left + whiteWidth - blackWidth * 0.5f
+                nextBlacks += KeyGeom(nextMidi, Rect(blackLeft, topInset, blackLeft + blackWidth, topInset + blackHeight))
+            }
+        }
+        whites = nextWhites
+        blacks = nextBlacks
+
+        // Recompute height-aligned gradient brushes once per layout resize
+        feltBgBrush = Brush.verticalGradient(
+            colors = listOf(Color(0xFF1A1A1D), Color(0xFF0A0A0C)),
+            startY = 0f,
+            endY = topInset * 0.65f
+        )
+        whiteIdleBrush = Brush.verticalGradient(
+            colors = listOf(SurdoColors.WhiteKeyTop, SurdoColors.WhiteKeyBottom),
+            startY = topInset,
+            endY = h
+        )
+        whitePressedBrush = Brush.verticalGradient(
+            colors = listOf(SurdoColors.WhiteKeyPressedTop, SurdoColors.WhiteKeyPressedBottom),
+            startY = topInset,
+            endY = h
+        )
+        whiteHighlightBrush = Brush.verticalGradient(
+            colors = listOf(Color(0xFF158BFF), SurdoColors.AppleBlue),
+            startY = topInset,
+            endY = h
+        )
+        whiteHighlightPressedBrush = Brush.verticalGradient(
+            colors = listOf(Color(0xFF006AE0), Color(0xFF0A84FF)),
+            startY = topInset,
+            endY = h
+        )
+        blackIdleBrush = Brush.verticalGradient(
+            colors = listOf(SurdoColors.BlackKeyTop, SurdoColors.BlackKeyBottom),
+            startY = topInset,
+            endY = topInset + blackHeight
+        )
+        blackPressedBrush = Brush.verticalGradient(
+            colors = listOf(SurdoColors.BlackKeyPressedTop, SurdoColors.BlackKeyPressedBottom),
+            startY = topInset,
+            endY = topInset + blackHeight
+        )
+        blackHighlightBrush = Brush.verticalGradient(
+            colors = listOf(Color(0xFF0A84FF), Color(0xFF005EC2)),
+            startY = topInset,
+            endY = topInset + blackHeight
+        )
+    }
+
+    fun hitTest(pos: Offset): Int? {
+        if (pos.x < 0f || pos.x > width || pos.y < 0f || pos.y > height) return null
+        for (i in blacks.indices) {
+            val g = blacks[i]
+            if (g.rect.contains(pos)) return g.midi
+        }
+        for (i in whites.indices) {
+            val g = whites[i]
+            if (g.rect.contains(pos)) return g.midi
+        }
+        return null
+    }
+}
+
 /**
- * High-performance realistic multi-touch piano keyboard matching 02_play_piano.jpg,
- * 06_finger_guide.jpg (highlighted chord keys + circular finger badges), and 08_upload_scan.jpg.
+ * 90Hz/120Hz zero-recomposition multi-touch piano keyboard.
+ * Reads pressed keys inside the Canvas draw phase via [pressedMidiNotesProvider] and caches
+ * all key geometry and Brush objects so rapid multi-finger chords produce zero GC allocations.
  */
 @Composable
 fun PianoKeyboardView(
     visibleWhiteMidiNotes: List<Int>,
-    pressedMidiNotes: Set<Int>,
+    pressedMidiNotesProvider: () -> Set<Int>,
     onNoteOn: (Int) -> Unit,
     onNoteOff: (Int) -> Unit,
     modifier: Modifier = Modifier,
     showLabels: Boolean = true,
     useDoReMiLabels: Boolean = false,
-    highlightedNotes: Map<Int, Int?> = emptyMap(), // midi -> optional finger number (1..5)
+    highlightedNotes: Map<Int, Int?> = emptyMap(),
     showFeltStrip: Boolean = true
 ) {
     val currentWhiteNotes by rememberUpdatedState(visibleWhiteMidiNotes)
+    val currentShowFelt by rememberUpdatedState(showFeltStrip)
     val currentOnNoteOn by rememberUpdatedState(onNoteOn)
     val currentOnNoteOff by rememberUpdatedState(onNoteOff)
 
-    // Active touch pointers -> MIDI note currently held by that pointer
+    val layoutCache = remember { KeyLayoutCache() }
     val activePointers = remember { mutableMapOf<PointerId, Int>() }
 
-    // Ensure clean note release if visible window shifts dramatically or composable leaves composition
     DisposableEffect(Unit) {
         onDispose {
             activePointers.values.toSet().forEach { midi ->
@@ -73,47 +189,6 @@ fun PianoKeyboardView(
         }
     }
 
-    // Build layout geometry helper for consistent drawing & hit testing
-    fun computeKeyGeometries(width: Float, height: Float, whiteNotes: List<Int>): Pair<List<Pair<Int, Rect>>, List<Pair<Int, Rect>>> {
-        if (whiteNotes.isEmpty() || width <= 0f || height <= 0f) {
-            return emptyList<Pair<Int, Rect>>() to emptyList()
-        }
-        val topInset = if (showFeltStrip) height * 0.032f else 0f
-        val keyHeight = height - topInset
-        val whiteWidth = width / whiteNotes.size.toFloat()
-        val blackWidth = whiteWidth * 0.62f
-        val blackHeight = keyHeight * 0.61f
-
-        val whites = ArrayList<Pair<Int, Rect>>(whiteNotes.size)
-        val blacks = ArrayList<Pair<Int, Rect>>(whiteNotes.size)
-
-        whiteNotes.forEachIndexed { idx, midi ->
-            val left = idx * whiteWidth
-            whites += midi to Rect(left, topInset, left + whiteWidth, height)
-
-            // Check if a black key sits directly above this white key (midi + 1)
-            val nextMidi = midi + 1
-            if (PianoMath.isBlackKey(nextMidi) && idx < whiteNotes.size - 1) {
-                val blackLeft = left + whiteWidth - blackWidth * 0.5f
-                blacks += nextMidi to Rect(blackLeft, topInset, blackLeft + blackWidth, topInset + blackHeight)
-            }
-        }
-        return whites to blacks
-    }
-
-    fun hitTestMidi(pos: Offset, width: Float, height: Float, whiteNotes: List<Int>): Int? {
-        if (pos.x < 0f || pos.x > width || pos.y < 0f || pos.y > height) return null
-        val (whites, blacks) = computeKeyGeometries(width, height, whiteNotes)
-        // Black keys always take priority over white keys in their region
-        for ((midi, rect) in blacks) {
-            if (rect.contains(pos)) return midi
-        }
-        for ((midi, rect) in whites) {
-            if (rect.contains(pos)) return midi
-        }
-        return null
-    }
-
     Canvas(
         modifier = modifier
             .fillMaxSize()
@@ -123,16 +198,15 @@ fun PianoKeyboardView(
                         val event = awaitPointerEvent()
                         val w = size.width.toFloat()
                         val h = size.height.toFloat()
-                        val whites = currentWhiteNotes
+                        layoutCache.ensureUpdated(w, h, currentWhiteNotes, currentShowFelt)
 
                         for (change in event.changes) {
                             val id = change.id
                             val previousMidi = activePointers[id]
 
                             if (change.pressed) {
-                                val hitMidi = hitTestMidi(change.position, w, h, whites)
+                                val hitMidi = layoutCache.hitTest(change.position)
                                 if (hitMidi != previousMidi) {
-                                    // Glissando / finger moved to adjacent key
                                     if (previousMidi != null) {
                                         activePointers.remove(id)
                                         if (previousMidi !in activePointers.values) {
@@ -163,18 +237,20 @@ fun PianoKeyboardView(
     ) {
         val w = size.width
         val h = size.height
-        val (whites, blacks) = computeKeyGeometries(w, h, visibleWhiteMidiNotes)
+        layoutCache.ensureUpdated(w, h, visibleWhiteMidiNotes, showFeltStrip)
+        val whites = layoutCache.whites
         if (whites.isEmpty()) return@Canvas
 
-        val topInset = if (showFeltStrip) h * 0.032f else 0f
+        // Deferred state read in Draw phase: pressing/releasing keys skips composition & layout!
+        val pressedMidiNotes = pressedMidiNotesProvider()
+        val blacks = layoutCache.blacks
+        val topInset = layoutCache.topInset
 
-        // 1. Keybed background + subtle crimson felt strip matching 02_play_piano.jpg
+        // 1. Keybed background + subtle crimson felt strip
         drawRect(color = Color(0xFF0A0A0C), topLeft = Offset.Zero, size = Size(w, h))
         if (showFeltStrip) {
             drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFF1A1A1D), Color(0xFF0A0A0C))
-                ),
+                brush = layoutCache.feltBgBrush,
                 topLeft = Offset.Zero,
                 size = Size(w, topInset * 0.65f)
             )
@@ -186,10 +262,20 @@ fun PianoKeyboardView(
         }
 
         val whiteRadius = 5.dp.toPx()
+        val whiteCorner = CornerRadius(whiteRadius, whiteRadius)
         val gap = 1.2.dp.toPx()
+        val bottomPad = 2.dp.toPx()
+        val lipHeight = 4.dp.toPx()
+        val sideShadowW = 3.dp.toPx()
+        val pressedShadowH = 22.dp.toPx()
+        val idleShadowH = 10.dp.toPx()
+        val minLabelWidth = 14.dp.toPx()
 
         // 2. Render White Keys
-        for ((midi, rect) in whites) {
+        for (i in whites.indices) {
+            val geom = whites[i]
+            val midi = geom.midi
+            val rect = geom.rect
             val isPressed = midi in pressedMidiNotes
             val isHighlighted = midi in highlightedNotes
             val fingerNum = highlightedNotes[midi]
@@ -197,67 +283,49 @@ fun PianoKeyboardView(
             val keyLeft = rect.left + gap * 0.5f
             val keyWidth = (rect.width - gap).coerceAtLeast(1f)
             val keyTop = rect.top
-            val keyHeight = rect.height - 2.dp.toPx()
+            val keyHeight = rect.height - bottomPad
 
             val keyBrush = when {
-                isHighlighted && isPressed -> Brush.verticalGradient(
-                    colors = listOf(Color(0xFF006AE0), Color(0xFF0A84FF))
-                )
-                isHighlighted -> Brush.verticalGradient(
-                    colors = listOf(Color(0xFF158BFF), SurdoColors.AppleBlue)
-                )
-                isPressed -> Brush.verticalGradient(
-                    colors = listOf(SurdoColors.WhiteKeyPressedTop, SurdoColors.WhiteKeyPressedBottom)
-                )
-                else -> Brush.verticalGradient(
-                    colors = listOf(SurdoColors.WhiteKeyTop, SurdoColors.WhiteKeyBottom)
-                )
+                isHighlighted && isPressed -> layoutCache.whiteHighlightPressedBrush
+                isHighlighted -> layoutCache.whiteHighlightBrush
+                isPressed -> layoutCache.whitePressedBrush
+                else -> layoutCache.whiteIdleBrush
             }
 
-            // Key body
             drawRoundRect(
                 brush = keyBrush,
                 topLeft = Offset(keyLeft, keyTop),
                 size = Size(keyWidth, keyHeight),
-                cornerRadius = CornerRadius(whiteRadius, whiteRadius)
+                cornerRadius = whiteCorner
             )
 
-            // Realistic top recessed shadow + press-down depth shadow
-            val topShadowH = if (isPressed) 22.dp.toPx() else 10.dp.toPx()
-            val topShadowAlpha = if (isPressed) 0.28f else 0.14f
+            val topShadowH = if (isPressed) pressedShadowH else idleShadowH
             drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(Color.Black.copy(alpha = topShadowAlpha), Color.Transparent),
-                    startY = keyTop,
-                    endY = keyTop + topShadowH
-                ),
+                color = Color.Black.copy(alpha = if (isPressed) 0.16f else 0.08f),
                 topLeft = Offset(keyLeft, keyTop),
-                size = Size(keyWidth, topShadowH)
+                size = Size(keyWidth, topShadowH * 0.45f)
             )
 
-            // Bottom physical bevel lip (collapses when pressed for tactile feel)
             if (!isPressed) {
                 drawRoundRect(
                     color = Color.Black.copy(alpha = if (isHighlighted) 0.18f else 0.12f),
-                    topLeft = Offset(keyLeft, keyTop + keyHeight - 4.dp.toPx()),
-                    size = Size(keyWidth, 4.dp.toPx()),
-                    cornerRadius = CornerRadius(whiteRadius, whiteRadius)
+                    topLeft = Offset(keyLeft, keyTop + keyHeight - lipHeight),
+                    size = Size(keyWidth, lipHeight),
+                    cornerRadius = whiteCorner
                 )
             } else {
-                // Subtle side press-in shadow
                 drawRect(
-                    color = Color.Black.copy(alpha = 0.08f),
+                    color = Color.Black.copy(alpha = 0.09f),
                     topLeft = Offset(keyLeft, keyTop),
-                    size = Size(3.dp.toPx(), keyHeight)
+                    size = Size(sideShadowW, keyHeight)
                 )
                 drawRect(
-                    color = Color.Black.copy(alpha = 0.08f),
-                    topLeft = Offset(keyLeft + keyWidth - 3.dp.toPx(), keyTop),
-                    size = Size(3.dp.toPx(), keyHeight)
+                    color = Color.Black.copy(alpha = 0.09f),
+                    topLeft = Offset(keyLeft + keyWidth - sideShadowW, keyTop),
+                    size = Size(sideShadowW, keyHeight)
                 )
             }
 
-            // Finger badge (e.g., 1, 3, 5 in 06_finger_guide.jpg)
             if (fingerNum != null) {
                 val badgeRadius = (keyWidth * 0.30f).coerceIn(9.dp.toPx(), 16.dp.toPx())
                 val centerX = keyLeft + keyWidth * 0.5f
@@ -277,8 +345,7 @@ fun PianoKeyboardView(
                         fingerNumberPaint
                     )
                 }
-            } else if (showLabels && keyWidth >= 14.dp.toPx()) {
-                // Crisp C3/D3 or Do/Re/Mi key label at the bottom of white keys
+            } else if (showLabels && keyWidth >= minLabelWidth) {
                 val labelText = PianoMath.labelFor(midi, useDoReMiLabels)
                 val centerX = keyLeft + keyWidth * 0.5f
                 val textY = keyTop + keyHeight - 10.dp.toPx()
@@ -294,60 +361,52 @@ fun PianoKeyboardView(
             }
         }
 
-        // 3. Render Black Keys (with realistic cast shadow + specular bevel + press depth)
+        // 3. Render Black Keys
         val blackRadius = 4.dp.toPx()
-        for ((midi, rect) in blacks) {
+        val blackCorner = CornerRadius(blackRadius, blackRadius)
+        val innerCorner = CornerRadius(2.dp.toPx(), 2.dp.toPx())
+        val pressShiftPx = 2.dp.toPx()
+
+        for (i in blacks.indices) {
+            val geom = blacks[i]
+            val midi = geom.midi
+            val rect = geom.rect
             val isPressed = midi in pressedMidiNotes
             val isHighlighted = midi in highlightedNotes
             val fingerNum = highlightedNotes[midi]
 
-            // Cast drop shadow onto neighboring white keys
             val shadowOffset = if (isPressed) 1.dp.toPx() else 4.dp.toPx()
             drawRoundRect(
                 color = Color.Black.copy(alpha = if (isPressed) 0.28f else 0.45f),
                 topLeft = Offset(rect.left + 1.dp.toPx(), rect.top),
                 size = Size(rect.width + 2.dp.toPx(), rect.height + shadowOffset),
-                cornerRadius = CornerRadius(blackRadius, blackRadius)
+                cornerRadius = blackCorner
             )
 
-            // Main obsidian black key body (or Apple Blue when highlighted)
             val bodyBrush = when {
-                isHighlighted -> Brush.verticalGradient(
-                    colors = listOf(Color(0xFF0A84FF), Color(0xFF005EC2))
-                )
-                isPressed -> Brush.verticalGradient(
-                    colors = listOf(SurdoColors.BlackKeyPressedTop, SurdoColors.BlackKeyPressedBottom)
-                )
-                else -> Brush.verticalGradient(
-                    colors = listOf(SurdoColors.BlackKeyTop, SurdoColors.BlackKeyBottom)
-                )
+                isHighlighted -> layoutCache.blackHighlightBrush
+                isPressed -> layoutCache.blackPressedBrush
+                else -> layoutCache.blackIdleBrush
             }
-            val pressShift = if (isPressed) 2.dp.toPx() else 0f
+            val pressShift = if (isPressed) pressShiftPx else 0f
             drawRoundRect(
                 brush = bodyBrush,
                 topLeft = Offset(rect.left, rect.top),
                 size = Size(rect.width, rect.height - pressShift),
-                cornerRadius = CornerRadius(blackRadius, blackRadius)
+                cornerRadius = blackCorner
             )
 
-            // Subtle inner glossy bevel highlight (Apple realistic piano key look)
             val inset = rect.width * 0.13f
             val innerBottom = rect.height - pressShift - (if (isPressed) 4.dp.toPx() else 9.dp.toPx())
             if (innerBottom > 8f) {
                 drawRoundRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            SurdoColors.BlackKeySpecular.copy(alpha = if (isPressed) 0.25f else 0.55f),
-                            Color.Transparent
-                        )
-                    ),
+                    brush = if (isPressed) layoutCache.specularPressedBrush else layoutCache.specularIdleBrush,
                     topLeft = Offset(rect.left + inset, rect.top + 2.dp.toPx()),
                     size = Size(rect.width - inset * 2f, innerBottom),
-                    cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())
+                    cornerRadius = innerCorner
                 )
             }
 
-            // Finger badge on black key if part of a highlighted chord
             if (fingerNum != null) {
                 val badgeRadius = (rect.width * 0.34f).coerceIn(7.dp.toPx(), 13.dp.toPx())
                 val cx = rect.left + rect.width * 0.5f

@@ -13,6 +13,16 @@ add_library(surdoplay_audio SHARED
 
 target_compile_features(surdoplay_audio PRIVATE cxx_std_17)
 
+target_compile_options(surdoplay_audio PRIVATE
+    -ffunction-sections
+    -fdata-sections
+)
+
+target_link_options(surdoplay_audio PRIVATE
+    -Wl,--gc-sections
+    -Wl,--strip-all
+)
+
 target_link_libraries(surdoplay_audio
     PRIVATE
     oboe::oboe

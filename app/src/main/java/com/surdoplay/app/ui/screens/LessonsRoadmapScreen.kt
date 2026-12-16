@@ -17,14 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.GridOn
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.PanTool
-import androidx.compose.material.icons.rounded.Piano
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -39,29 +31,40 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.surdoplay.app.data.model.AppTab
+import com.surdoplay.app.data.model.LessonProgress
+import com.surdoplay.app.data.model.LessonProgressMath
 import com.surdoplay.app.data.model.LessonsBundle
 import com.surdoplay.app.data.model.RoadmapStep
 import com.surdoplay.app.ui.components.SegmentedNavBar
+import com.surdoplay.app.ui.components.SurdoIcons
 import com.surdoplay.app.ui.theme.SurdoColors
 
 /**
- * Screen 05: Lessons Roadmap Screen matching 05_lessons_roadmap.jpg
- * Top segmented pill nav + streak pill, 4 horizontal connected step cards, progress summary & white CTA button.
+ * Screen 05: Interactive 4-Step Duolingo-Style Lessons Roadmap matching 05_lessons_roadmap.jpg.
+ * All 4 steps (1. Keys, 2. Fingers 1-5, 3. Chords, 4. Songs) are unlocked and interactive,
+ * backed by live persisted completion & daily practice streak.
  */
 @Composable
 fun LessonsRoadmapScreen(
     lessons: LessonsBundle,
+    progress: LessonProgress,
     onSelectTab: (AppTab) -> Unit,
-    onContinueStep: (Int) -> Unit
+    onOpenStep: (String) -> Unit
 ) {
     val steps = lessons.roadmapSteps.ifEmpty {
         listOf(
-            RoadmapStep("1", 1, "1. Keys", "KEYS", "COMPLETED"),
-            RoadmapStep("2", 2, "2. Fingers 1-5", "FINGERS", "CURRENT"),
-            RoadmapStep("3", 3, "3. Chords", "CHORDS", "LOCKED"),
-            RoadmapStep("4", 4, "4. Songs", "SONGS", "LOCKED")
+            RoadmapStep("step_keys", 1, "1. Keys", "KEYS"),
+            RoadmapStep("step_fingers", 2, "2. Fingers 1-5", "FINGERS"),
+            RoadmapStep("step_chords", 3, "3. Chords", "CHORDS"),
+            RoadmapStep("step_songs", 4, "4. Songs", "SONGS")
         )
     }
+
+    val activeStepIdx = LessonProgressMath.currentActiveStepIndex(lessons, progress)
+        .coerceIn(0, steps.lastIndex)
+    val activeStep = steps[activeStepIdx]
+    val overallPercent = LessonProgressMath.overallCompletionPercent(lessons, progress)
+    val streakCount = progress.streakDays
 
     Column(
         modifier = Modifier
@@ -71,7 +74,7 @@ fun LessonsRoadmapScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Top bar: Centered segmented pill nav + right-aligned streak pill
+        // Top bar: Centered segmented pill nav + right-aligned live daily streak pill
         Box(modifier = Modifier.fillMaxWidth()) {
             SegmentedNavBar(
                 activeTab = AppTab.LESSONS,
@@ -88,16 +91,16 @@ fun LessonsRoadmapScreen(
                     .border(0.75.dp, SurdoColors.SubtleBorder, RoundedCornerShape(50))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.LocalFireDepartment,
-                    contentDescription = "Streak",
-                    tint = SurdoColors.PureWhite,
+                    imageVector = SurdoIcons.Flame,
+                    contentDescription = "Daily Streak",
+                    tint = if (streakCount > 0) SurdoColors.AppleOrange else SurdoColors.PureWhite,
                     modifier = Modifier.size(15.dp)
                 )
                 Text(
-                    text = lessons.streakDays.toString(),
+                    text = streakCount.toString(),
                     color = SurdoColors.PureWhite,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold
@@ -105,14 +108,15 @@ fun LessonsRoadmapScreen(
             }
         }
 
-        // Center 4-step connected roadmap
+        // Center 4-step connected roadmap (all 4 steps unlocked & playable!)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
             contentAlignment = Alignment.Center
         ) {
-            // Subtle horizontal timeline connector line behind cards
+            // Dynamic timeline connector bar reflecting live progress across the 4 steps
+            val progressEndFrac = ((activeStepIdx + 0.5f) / steps.size.toFloat()).coerceIn(0.12f, 0.92f)
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -125,11 +129,10 @@ fun LessonsRoadmapScreen(
                     end = Offset(size.width, y),
                     strokeWidth = 2.dp.toPx()
                 )
-                // Brighter line up to current step
                 drawLine(
-                    color = Color(0xFFAEAEB2),
-                    start = Offset(size.width * 0.14f, y),
-                    end = Offset(size.width * 0.42f, y),
+                    color = if (overallPercent == 100) SurdoColors.AppleGreen else Color(0xFFAEAEB2),
+                    start = Offset(size.width * 0.12f, y),
+                    end = Offset(size.width * (if (overallPercent == 100) 0.90f else progressEndFrac), y),
                     strokeWidth = 2.dp.toPx()
                 )
             }
@@ -142,45 +145,54 @@ fun LessonsRoadmapScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 steps.forEachIndexed { index, step ->
+                    val exercises = LessonProgressMath.exercisesForStep(lessons, step)
+                    val completedCount = exercises.count { it.resolvedId(step.id) in progress.completedExerciseIds }
+                    val isCompleted = LessonProgressMath.isStepCompleted(lessons, step, progress)
+                    val isCurrent = index == activeStepIdx && !isCompleted
+
                     RoadmapStepCard(
                         step = step,
-                        onClick = {
-                            if (step.status != "LOCKED") {
-                                onContinueStep(if (index == 1) 1 else 0)
-                            }
-                        },
+                        completedCount = completedCount,
+                        totalCount = exercises.size,
+                        isCompleted = isCompleted,
+                        isCurrent = isCurrent,
+                        onClick = { onOpenStep(step.id) },
                         modifier = Modifier
                             .weight(1f)
-                            .height(148.dp)
+                            .height(152.dp)
                     )
                 }
             }
         }
 
-        // Bottom progress caption + solid white pill button
+        // Bottom live progress summary + CTA button
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Step ${lessons.currentStepIndex + 1} of ${steps.size} • ${lessons.completionPercent}% Complete",
-                color = SurdoColors.TextSecondary,
+                text = if (overallPercent == 100) {
+                    "All ${steps.size} Steps Mastered • 100% Complete"
+                } else {
+                    "Step ${activeStep.number} of ${steps.size} • $overallPercent% Complete"
+                },
+                color = if (overallPercent == 100) SurdoColors.AppleGreen else SurdoColors.TextSecondary,
                 fontSize = 13.sp
             )
 
             Button(
-                onClick = { onContinueStep(1) }, // Opens Step 2: C Major matching 06_finger_guide.jpg
+                onClick = { onOpenStep(activeStep.id) },
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = SurdoColors.PureWhite,
                     contentColor = SurdoColors.PureBlack
                 ),
                 modifier = Modifier
-                    .width(190.dp)
+                    .width(206.dp)
                     .height(42.dp)
             ) {
                 Text(
-                    text = "Continue Step ${lessons.currentStepIndex + 1}",
+                    text = if (overallPercent == 100) "Practice Step ${activeStep.number}" else "Continue Step ${activeStep.number}",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -192,50 +204,53 @@ fun LessonsRoadmapScreen(
 @Composable
 private fun RoadmapStepCard(
     step: RoadmapStep,
+    completedCount: Int,
+    totalCount: Int,
+    isCompleted: Boolean,
+    isCurrent: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isCurrent = step.status == "CURRENT"
-    val isCompleted = step.status == "COMPLETED"
-    val isLocked = step.status == "LOCKED"
-
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(18.dp))
             .background(if (isCurrent) SurdoColors.CardSelectedSurface else SurdoColors.CardSurface)
             .border(
                 width = if (isCurrent) 1.5.dp else 0.75.dp,
-                color = if (isCurrent) SurdoColors.PureWhite else SurdoColors.SubtleBorder,
+                color = when {
+                    isCurrent -> SurdoColors.PureWhite
+                    isCompleted -> SurdoColors.AppleGreen.copy(alpha = 0.65f)
+                    else -> SurdoColors.SubtleBorder
+                },
                 shape = RoundedCornerShape(18.dp)
             )
-            .clickable(enabled = !isLocked, onClick = onClick)
+            .clickable(onClick = onClick)
             .padding(12.dp)
     ) {
-        // Top-right status badge (check for completed, lock for locked)
+        // Top-right status badge: Apple Green check when completed, or subtle exercise count pill
         if (isCompleted) {
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .size(20.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF5A5A5E)),
+                    .background(SurdoColors.AppleGreen),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Check,
+                    imageVector = SurdoIcons.Check,
                     contentDescription = "Completed",
                     tint = SurdoColors.OledBlack,
                     modifier = Modifier.size(13.dp)
                 )
             }
-        } else if (isLocked) {
-            Icon(
-                imageVector = Icons.Rounded.Lock,
-                contentDescription = "Locked",
-                tint = SurdoColors.TextTertiary,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(16.dp)
+        } else if (totalCount > 0) {
+            Text(
+                text = "$completedCount/$totalCount",
+                color = SurdoColors.TextSecondary,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.align(Alignment.TopEnd)
             )
         }
 
@@ -245,33 +260,32 @@ private fun RoadmapStepCard(
             verticalArrangement = Arrangement.Center
         ) {
             if (step.iconType == "FINGERS") {
-                // Hand icon with subtle 1 2 3 4 5 finger numerals above it matching 05_lessons_roadmap.jpg
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = "1 2 3 4 5",
-                        color = if (isCurrent) SurdoColors.PureWhite else SurdoColors.TextSecondary,
+                        color = if (isCurrent || isCompleted) SurdoColors.PureWhite else SurdoColors.TextSecondary,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
                         letterSpacing = 1.sp
                     )
                     Icon(
-                        imageVector = Icons.Rounded.PanTool,
+                        imageVector = SurdoIcons.Hand,
                         contentDescription = null,
-                        tint = if (isCurrent) SurdoColors.PureWhite else SurdoColors.TextSecondary,
+                        tint = if (isCurrent || isCompleted) SurdoColors.PureWhite else SurdoColors.TextSecondary,
                         modifier = Modifier.size(34.dp)
                     )
                 }
             } else {
                 val icon = when (step.iconType) {
-                    "KEYS" -> Icons.Rounded.Piano
-                    "CHORDS" -> Icons.Rounded.GridOn
-                    else -> Icons.Rounded.MusicNote
+                    "KEYS" -> SurdoIcons.Piano
+                    "CHORDS" -> SurdoIcons.Grid
+                    else -> SurdoIcons.MusicNote
                 }
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (isCurrent) SurdoColors.PureWhite else SurdoColors.TextSecondary,
-                    modifier = Modifier.size(36.dp)
+                    tint = if (isCurrent || isCompleted) SurdoColors.PureWhite else SurdoColors.TextSecondary,
+                    modifier = Modifier.size(34.dp)
                 )
             }
 
@@ -279,27 +293,39 @@ private fun RoadmapStepCard(
 
             Text(
                 text = step.title,
-                color = if (isCurrent) SurdoColors.PureWhite else SurdoColors.TextSecondary,
+                color = if (isCurrent || isCompleted) SurdoColors.PureWhite else SurdoColors.TextSecondary,
                 fontSize = 14.sp,
                 fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium
             )
 
-            if (isCurrent) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(SurdoColors.ElevatedSurface)
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = "CURRENT STEP",
-                        color = SurdoColors.PureWhite,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.6.sp
+            Spacer(modifier = Modifier.height(6.dp))
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(
+                        when {
+                            isCurrent -> SurdoColors.ElevatedSurface
+                            isCompleted -> SurdoColors.AppleGreen.copy(alpha = 0.16f)
+                            else -> Color.Transparent
+                        }
                     )
-                }
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = when {
+                        isCurrent -> "CURRENT STEP"
+                        isCompleted -> "COMPLETED"
+                        else -> "TAP TO START"
+                    },
+                    color = when {
+                        isCurrent -> SurdoColors.PureWhite
+                        isCompleted -> SurdoColors.AppleGreen
+                        else -> SurdoColors.TextTertiary
+                    },
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.6.sp
+                )
             }
         }
     }

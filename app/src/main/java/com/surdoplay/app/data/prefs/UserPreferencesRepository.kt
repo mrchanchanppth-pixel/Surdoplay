@@ -7,14 +7,19 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.surdoplay.app.data.model.InstrumentSound
 import com.surdoplay.app.data.model.KeyboardSize
+import com.surdoplay.app.data.model.LessonProgress
+import com.surdoplay.app.data.model.LessonProgressMath
 import com.surdoplay.app.data.model.RhythmStyle
 import com.surdoplay.app.data.model.UserSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.LocalDate
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "surdoplay_prefs")
 
@@ -34,6 +39,12 @@ class UserPreferencesRepository(private val context: Context) {
         val REVERB = floatPreferencesKey("reverb")
         val VOLUME = floatPreferencesKey("volume")
         val SHOW_HAND_OVERLAY = booleanPreferencesKey("show_hand_overlay")
+
+        // Stage 2 Duolingo-style Lesson Progress & Daily Streak
+        val COMPLETED_EXERCISE_IDS = stringSetPreferencesKey("completed_exercise_ids")
+        val COMPLETED_STEP_IDS = stringSetPreferencesKey("completed_step_ids")
+        val STREAK_DAYS = intPreferencesKey("streak_days")
+        val LAST_PRACTICE_EPOCH_DAY = longPreferencesKey("last_practice_epoch_day")
     }
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
@@ -51,6 +62,15 @@ class UserPreferencesRepository(private val context: Context) {
             reverb = (prefs[Keys.REVERB] ?: 0.45f).coerceIn(0f, 1f),
             volume = (prefs[Keys.VOLUME] ?: 0.78f).coerceIn(0f, 1f),
             showHandOverlay = prefs[Keys.SHOW_HAND_OVERLAY] ?: true
+        )
+    }
+
+    val lessonProgressFlow: Flow<LessonProgress> = context.dataStore.data.map { prefs ->
+        LessonProgress(
+            completedExerciseIds = prefs[Keys.COMPLETED_EXERCISE_IDS] ?: emptySet(),
+            completedStepIds = prefs[Keys.COMPLETED_STEP_IDS] ?: emptySet(),
+            streakDays = prefs[Keys.STREAK_DAYS] ?: 0,
+            lastPracticeEpochDay = prefs[Keys.LAST_PRACTICE_EPOCH_DAY] ?: 0L
         )
     }
 
@@ -85,6 +105,30 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.REVERB] = updated.reverb.coerceIn(0f, 1f)
             prefs[Keys.VOLUME] = updated.volume.coerceIn(0f, 1f)
             prefs[Keys.SHOW_HAND_OVERLAY] = updated.showHandOverlay
+        }
+    }
+
+    suspend fun recordExerciseCompletion(
+        stepId: String,
+        exerciseId: String,
+        allExerciseIdsInStep: List<String>,
+        todayEpochDay: Long = LocalDate.now().toEpochDay()
+    ) {
+        context.dataStore.edit { prefs ->
+            val updatedExercises = (prefs[Keys.COMPLETED_EXERCISE_IDS] ?: emptySet()) + exerciseId
+            val updatedSteps = (prefs[Keys.COMPLETED_STEP_IDS] ?: emptySet()).toMutableSet()
+            if (allExerciseIdsInStep.isNotEmpty() && allExerciseIdsInStep.all { it in updatedExercises }) {
+                updatedSteps += stepId
+            }
+            val (nextStreak, nextDay) = LessonProgressMath.updateDailyStreak(
+                currentStreak = prefs[Keys.STREAK_DAYS] ?: 0,
+                lastPracticeEpochDay = prefs[Keys.LAST_PRACTICE_EPOCH_DAY] ?: 0L,
+                todayEpochDay = todayEpochDay
+            )
+            prefs[Keys.COMPLETED_EXERCISE_IDS] = updatedExercises
+            prefs[Keys.COMPLETED_STEP_IDS] = updatedSteps
+            prefs[Keys.STREAK_DAYS] = nextStreak
+            prefs[Keys.LAST_PRACTICE_EPOCH_DAY] = nextDay
         }
     }
 }

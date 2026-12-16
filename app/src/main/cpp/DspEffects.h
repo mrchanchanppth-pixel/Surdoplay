@@ -19,18 +19,16 @@ private:
         std::vector<float> buffer;
         size_t idx = 0;
         float filterStore = 0.0f;
-        float feedback = 0.78f;
-        float damp = 0.25f;
+        float damp = 0.26f;
 
-        void init(size_t size, float fb, float d) {
+        void init(size_t size, float d) {
             buffer.assign(size > 16 ? size : 16, 0.0f);
             idx = 0;
             filterStore = 0.0f;
-            feedback = fb;
             damp = d;
         }
 
-        float process(float input) {
+        float process(float input, float feedback) {
             float output = buffer[idx];
             filterStore = output * (1.0f - damp) + filterStore * damp;
             buffer[idx] = input + filterStore * feedback;
@@ -58,18 +56,28 @@ private:
         }
     };
 
+    struct BiquadState {
+        float x1 = 0.0f, x2 = 0.0f;
+        float y1 = 0.0f, y2 = 0.0f;
+    };
+
+    void updateBassBiquad(float normalizedBass);
+
     float sampleRate_ = 48000.0f;
-    float bassAmount_ = 0.65f;
-    float reverbWet_ = 0.35f;
-    float targetVolume_ = 0.80f;
-    float smoothedVolume_ = 0.80f;
+    float targetBass_ = 0.62f;
+    float appliedBass_ = -1.0f;
+    float targetReverb_ = 0.45f;
+    float smoothedReverb_ = 0.45f;
+    float targetVolume_ = 0.78f;
+    float smoothedVolume_ = 0.78f;
 
-    // One-pole low-pass extractor for zero-artifact musical bass shelf boost/cut
-    float bassLpAlpha_ = 0.02f;
-    float bassStateL_ = 0.0f;
-    float bassStateR_ = 0.0f;
+    // 2nd-order Butterworth Low-Shelf Biquad coefficients (210 Hz)
+    float b0_ = 1.0f, b1_ = 0.0f, b2_ = 0.0f;
+    float a1_ = 0.0f, a2_ = 0.0f;
+    BiquadState shelfL_;
+    BiquadState shelfR_;
 
-    // Stereo Schroeder Reverb (4 parallel combs + 2 series all-pass per channel)
+    // Stereo Schroeder/Freeverb Hall Tank
     std::array<CombFilter, 4> combsL_;
     std::array<CombFilter, 4> combsR_;
     std::array<AllPassFilter, 2> allPassL_;

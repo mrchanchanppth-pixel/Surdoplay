@@ -1,7 +1,7 @@
 {
-  "contentVersion": 1,
-  "updatedAt": "2026-12-16T00:00:00Z",
-  "releaseNotes": "Stage 1 starter lessons, chord finger guides, and song library.",
+  "contentVersion": 2,
+  "updatedAt": "2026-12-16T14:00:00Z",
+  "releaseNotes": "Stage 2: All 4 interactive lesson steps unlocked with core chord finger guides (C, G, Am, F, Dm).",
   "lessonsFile": "lessons.json",
   "songsFile": "songs.json"
 }

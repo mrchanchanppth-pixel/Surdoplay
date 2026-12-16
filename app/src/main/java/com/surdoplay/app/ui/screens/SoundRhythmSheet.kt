@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -33,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.surdoplay.app.data.model.InstrumentSound
 import com.surdoplay.app.data.model.RhythmStyle
 import com.surdoplay.app.ui.components.AppleSwitch
+import com.surdoplay.app.ui.components.SurdoIcons
 import com.surdoplay.app.ui.theme.SurdoColors
 
 /**
@@ -88,7 +87,7 @@ fun InstrumentSoundSheet(
                     )
                     if (isSelected) {
                         Icon(
-                            imageVector = Icons.Rounded.Check,
+                            imageVector = SurdoIcons.Check,
                             contentDescription = "Selected",
                             tint = SurdoColors.AppleBlue,
                             modifier = Modifier.size(18.dp)
@@ -183,7 +182,7 @@ fun AutoRhythmSheet(
                     )
                     if (isSelected) {
                         Icon(
-                            imageVector = Icons.Rounded.Check,
+                            imageVector = SurdoIcons.Check,
                             contentDescription = "Selected",
                             tint = SurdoColors.AppleBlue,
                             modifier = Modifier.size(18.dp)

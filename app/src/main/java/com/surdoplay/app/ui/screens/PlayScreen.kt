@@ -16,12 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.Piano
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,19 +33,20 @@ import com.surdoplay.app.data.model.RhythmStyle
 import com.surdoplay.app.data.model.UserSettings
 import com.surdoplay.app.ui.components.MiniOctaveSlider
 import com.surdoplay.app.ui.components.PianoKeyboardView
+import com.surdoplay.app.ui.components.SurdoIcons
 import com.surdoplay.app.ui.theme.SurdoColors
 import com.surdoplay.app.viewmodel.PlaySheet
 
 /**
  * Screen 02: Play Screen matching 02_play_piano.jpg
- * Slim top bar (~24-26% height) with separate Instrument Sound pill & Rhythm pill, Settings gear, and Mini-Keyboard Octave Slider.
- * Bottom 74% realistic multi-touch piano keyboard.
+ * 90Hz zero-recomposition keyboard & octave slider with full live Settings support
+ * (Key Size Zoom, Fit All Keys, 2-Row Mode, Do Re Mi / C D E Labels).
  */
 @Composable
 fun PlayScreen(
     settings: UserSettings,
     scrollFraction: Float,
-    pressedMidiNotes: Set<Int>,
+    pressedMidiNotesProvider: () -> Set<Int>,
     activePlaySheet: PlaySheet,
     onBackHome: () -> Unit,
     onOpenInstrumentSheet: () -> Unit,
@@ -69,7 +64,6 @@ fun PlayScreen(
     onCancelSheet: () -> Unit,
     onDoneSheet: () -> Unit
 ) {
-    // Guarantee notes & Auto Rhythm stop immediately whenever PlayScreen leaves composition
     DisposableEffect(Unit) {
         onDispose {
             onStopAllAudio()
@@ -106,7 +100,7 @@ fun PlayScreen(
             .background(SurdoColors.OledBlack)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Slim Top Control Bar (~25% height, leaving 75% for the realistic piano keyboard)
+            // Slim Top Control Bar (~25% height)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -115,12 +109,10 @@ fun PlayScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                // Left control pills cluster
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Minimalist back button to return to Home cleanly
                     Box(
                         modifier = Modifier
                             .size(38.dp)
@@ -131,14 +123,14 @@ fun PlayScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                            imageVector = SurdoIcons.ArrowLeft,
                             contentDescription = "Back to Home",
                             tint = SurdoColors.TextSecondary,
                             modifier = Modifier.size(22.dp)
                         )
                     }
 
-                    // Instrument selector pill -> opens dedicated InstrumentSoundSheet
+                    // Instrument Sound pill
                     Row(
                         modifier = Modifier
                             .height(38.dp)
@@ -155,7 +147,7 @@ fun PlayScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Piano,
+                            imageVector = SurdoIcons.Piano,
                             contentDescription = null,
                             tint = SurdoColors.PureWhite,
                             modifier = Modifier.size(16.dp)
@@ -167,14 +159,14 @@ fun PlayScreen(
                             fontWeight = FontWeight.Medium
                         )
                         Icon(
-                            imageVector = Icons.Rounded.KeyboardArrowDown,
+                            imageVector = SurdoIcons.ArrowDown,
                             contentDescription = null,
                             tint = SurdoColors.TextSecondary,
                             modifier = Modifier.size(16.dp)
                         )
                     }
 
-                    // Rhythm pill -> opens dedicated AutoRhythmSheet
+                    // Rhythm pill
                     val isRhythmOn = settings.rhythmStyle != RhythmStyle.OFF
                     Row(
                         modifier = Modifier
@@ -192,7 +184,7 @@ fun PlayScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.GraphicEq,
+                            imageVector = SurdoIcons.GraphicEq,
                             contentDescription = null,
                             tint = if (isRhythmOn) SurdoColors.AppleBlue else SurdoColors.TextSecondary,
                             modifier = Modifier.size(16.dp)
@@ -213,7 +205,7 @@ fun PlayScreen(
                         }
                     }
 
-                    // Settings gear icon pill
+                    // Settings gear button
                     Box(
                         modifier = Modifier
                             .size(38.dp)
@@ -224,7 +216,7 @@ fun PlayScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Settings,
+                            imageVector = SurdoIcons.Settings,
                             contentDescription = "Piano Settings",
                             tint = SurdoColors.TextSecondary,
                             modifier = Modifier.size(18.dp)
@@ -234,11 +226,10 @@ fun PlayScreen(
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                // Right horizontal mini-keyboard octave slider
                 MiniOctaveSlider(
                     totalWhiteKeys = allWhiteNotes.size,
-                    visibleWhiteKeys = visibleCount,
-                    scrollFraction = scrollFraction,
+                    visibleWhiteKeys = if (settings.twoRowMode) allWhiteNotes.size else visibleCount,
+                    scrollFractionProvider = { scrollFraction },
                     onScrollFractionChange = onScrollFractionChange,
                     onShiftOctave = onShiftOctave,
                     modifier = Modifier.width(290.dp)
@@ -254,7 +245,7 @@ fun PlayScreen(
                 if (!settings.twoRowMode) {
                     PianoKeyboardView(
                         visibleWhiteMidiNotes = visibleWhiteNotes,
-                        pressedMidiNotes = pressedMidiNotes,
+                        pressedMidiNotesProvider = pressedMidiNotesProvider,
                         onNoteOn = onNoteOn,
                         onNoteOff = onNoteOff,
                         showLabels = true,
@@ -264,8 +255,12 @@ fun PlayScreen(
                     )
                 } else {
                     val midpoint = (allWhiteNotes.size / 2).coerceAtLeast(1)
-                    val upperRow = allWhiteNotes.subList(midpoint, allWhiteNotes.size)
-                    val lowerRow = allWhiteNotes.subList(0, midpoint)
+                    val upperRow = remember(allWhiteNotes, midpoint) {
+                        allWhiteNotes.subList(midpoint, allWhiteNotes.size)
+                    }
+                    val lowerRow = remember(allWhiteNotes, midpoint) {
+                        allWhiteNotes.subList(0, midpoint)
+                    }
 
                     Column(
                         modifier = Modifier.fillMaxSize(),
@@ -273,7 +268,7 @@ fun PlayScreen(
                     ) {
                         PianoKeyboardView(
                             visibleWhiteMidiNotes = upperRow,
-                            pressedMidiNotes = pressedMidiNotes,
+                            pressedMidiNotesProvider = pressedMidiNotesProvider,
                             onNoteOn = onNoteOn,
                             onNoteOff = onNoteOff,
                             showLabels = true,
@@ -283,7 +278,7 @@ fun PlayScreen(
                         )
                         PianoKeyboardView(
                             visibleWhiteMidiNotes = lowerRow,
-                            pressedMidiNotes = pressedMidiNotes,
+                            pressedMidiNotesProvider = pressedMidiNotesProvider,
                             onNoteOn = onNoteOn,
                             onNoteOff = onNoteOff,
                             showLabels = true,
@@ -296,7 +291,6 @@ fun PlayScreen(
             }
         }
 
-        // Separate Apple-style modal sheets for Instrument Sound vs Auto Rhythm
         when (activePlaySheet) {
             PlaySheet.INSTRUMENT -> InstrumentSoundSheet(
                 selectedInstrument = settings.instrument,

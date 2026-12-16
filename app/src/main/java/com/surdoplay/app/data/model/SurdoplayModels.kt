@@ -13,12 +13,12 @@ enum class KeyboardSize(
     val keyCount: Int,
     val title: String,
     val subtitle: String,
-    val startMidi: Int, // Lowest note (inclusive)
-    val endMidi: Int    // Highest note (inclusive)
+    val startMidi: Int,
+    val endMidi: Int
 ) {
-    KEYS_25(25, "25 Keys", "2 Octaves", 48, 72),   // C3 .. C5
-    KEYS_49(49, "49 Keys", "4 Octaves", 36, 84),   // C2 .. C6
-    KEYS_61(61, "61 Keys", "5 Octaves", 36, 96);   // C2 .. C7
+    KEYS_25(25, "25 Keys", "2 Octaves", 48, 72),
+    KEYS_49(49, "49 Keys", "4 Octaves", 36, 84),
+    KEYS_61(61, "61 Keys", "5 Octaves", 36, 96);
 
     companion object {
         fun fromKeyCount(count: Int): KeyboardSize =
@@ -55,33 +55,30 @@ data class UserSettings(
     val autoBySong: Boolean = true,
     val rhythmStyle: RhythmStyle = RhythmStyle.OFF,
     val bpm: Int = 85,
-    val keySizeZoom: Float = 0.52f,      // 0.0 (narrower, more keys) .. 1.0 (wider keys)
+    val keySizeZoom: Float = 0.52f,
     val fitAllKeys: Boolean = false,
     val twoRowMode: Boolean = false,
-    val doReMiLabels: Boolean = false,   // false = C3/D3/E3, true = Do/Re/Mi
+    val doReMiLabels: Boolean = false,
     val bass: Float = 0.62f,
     val reverb: Float = 0.45f,
     val volume: Float = 0.78f,
     val showHandOverlay: Boolean = true
 )
 
+data class LessonProgress(
+    val completedExerciseIds: Set<String> = emptySet(),
+    val completedStepIds: Set<String> = emptySet(),
+    val streakDays: Int = 0,
+    val lastPracticeEpochDay: Long = 0L
+)
+
 @Serializable
 data class ContentManifest(
-    val contentVersion: Int = 1,
+    val contentVersion: Int = 2,
     val updatedAt: String = "",
     val releaseNotes: String = "",
     val lessonsFile: String = "lessons.json",
     val songsFile: String = "songs.json"
-)
-
-@Serializable
-data class RoadmapStep(
-    val id: String,
-    val number: Int,
-    val title: String,
-    val iconType: String,
-    val status: String, // COMPLETED, CURRENT, LOCKED
-    val description: String = ""
 )
 
 @Serializable
@@ -92,20 +89,35 @@ data class FingerNote(
 
 @Serializable
 data class FingerGuideStep(
+    val id: String = "",
     val stepNumber: Int,
     val title: String,
     val subtitle: String,
     val handLabel: String,
     val instruction: String,
     val notes: List<FingerNote>
+) {
+    fun resolvedId(parentStepId: String): String =
+        id.ifBlank { "${parentStepId}_ex_${stepNumber}" }
+}
+
+@Serializable
+data class RoadmapStep(
+    val id: String,
+    val number: Int,
+    val title: String,
+    val iconType: String,
+    val status: String = "UNLOCKED",
+    val description: String = "",
+    val exercises: List<FingerGuideStep> = emptyList()
 )
 
 @Serializable
 data class LessonsBundle(
-    val version: Int = 1,
-    val streakDays: Int = 14,
-    val currentStepIndex: Int = 1,
-    val completionPercent: Int = 25,
+    val version: Int = 2,
+    val streakDays: Int = 1,
+    val currentStepIndex: Int = 0,
+    val completionPercent: Int = 0,
     val roadmapSteps: List<RoadmapStep> = emptyList(),
     val fingerGuideSteps: List<FingerGuideStep> = emptyList()
 )

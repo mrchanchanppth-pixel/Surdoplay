@@ -17,25 +17,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.rounded.FileUpload
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,21 +46,19 @@ import com.surdoplay.app.data.model.PianoMath
 import com.surdoplay.app.data.model.SongItem
 import com.surdoplay.app.data.model.SongNoteEvent
 import com.surdoplay.app.ui.components.PianoKeyboardView
+import com.surdoplay.app.ui.components.SurdoIcons
 import com.surdoplay.app.ui.theme.SurdoColors
-import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.sin
 
 /**
- * Screen 08: Upload & Scan + Falling Notes Preview matching 08_upload_scan.jpg
- * Includes Android file picker for uploading local audio (using placeholder chord scan data for Stage 1;
- * heavy on-device FFT scanning reserved for Stage 2), animated waveform, speed toggle (0.75x / 1.0x),
- * chord pill sequence, falling-note piano roll, and live playable piano keyboard.
+ * Screen 08: Upload & Scan + 90Hz VSync Falling-Notes Preview matching 08_upload_scan.jpg.
+ * Uses withFrameNanos and draw-phase providers so 90Hz/120Hz falling bars cause zero recomposition jank.
  */
 @Composable
 fun UploadScanScreen(
     song: SongItem?,
-    pressedMidiNotes: Set<Int>,
+    pressedMidiNotesProvider: () -> Set<Int>,
     statusBanner: String?,
     onUploadAudioUri: (Uri) -> Unit,
     onDismissBanner: () -> Unit,
@@ -93,7 +87,6 @@ fun UploadScanScreen(
     var playbackSpeed by remember { mutableFloatStateOf(1.0f) }
     var currentBeat by remember(activeSong.id) { mutableFloatStateOf(0.4f) }
 
-    // Immediately pause playback and silence any active notes/rhythm when leaving this screen
     DisposableEffect(Unit) {
         onDispose {
             isPlaying = false
@@ -106,7 +99,6 @@ fun UploadScanScreen(
         maxOf(16f, maxEnd + 2f)
     }
 
-    // System file picker for audio upload
     val audioPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
@@ -115,32 +107,37 @@ fun UploadScanScreen(
         }
     }
 
-    // Smooth 60fps falling-note animation clock when playing
+    // Native VSync 90Hz/120Hz animation loop (zero timer jitter!)
     LaunchedEffect(isPlaying, playbackSpeed, activeSong.bpm, loopBeats) {
         if (!isPlaying) {
             onStopAllAudio()
             return@LaunchedEffect
         }
         val beatsPerSecond = (activeSong.bpm / 60f) * playbackSpeed
+        var lastNanos = 0L
         var lastTriggeredBeat = -1f
         var activePreviewNotes = emptyList<Int>()
         try {
             while (isPlaying) {
-                delay(16L)
-                val prevBeat = currentBeat
-                val nextBeat = (currentBeat + beatsPerSecond * 0.016f) % loopBeats
-                currentBeat = nextBeat
+                withFrameNanos { frameNanos ->
+                    if (lastNanos != 0L) {
+                        val dtSec = ((frameNanos - lastNanos).coerceIn(0L, 50_000_000L)) / 1_000_000_000f
+                        val prevBeat = currentBeat
+                        val nextBeat = (prevBeat + beatsPerSecond * dtSec) % loopBeats
+                        currentBeat = nextBeat
 
-                // Trigger chord preview notes cleanly as playhead crosses an event start
-                activeSong.events.forEach { ev ->
-                    val crossed = (prevBeat <= ev.beat && nextBeat >= ev.beat) ||
-                        (nextBeat < prevBeat && ev.beat == 0f)
-                    if (crossed && lastTriggeredBeat != ev.beat) {
-                        activePreviewNotes.forEach { oldMidi -> onNoteOff(oldMidi) }
-                        lastTriggeredBeat = ev.beat
-                        activePreviewNotes = ev.midiNotes
-                        ev.midiNotes.forEach { midi -> onNoteOn(midi) }
+                        activeSong.events.forEach { ev ->
+                            val crossed = (prevBeat <= ev.beat && nextBeat >= ev.beat) ||
+                                (nextBeat < prevBeat && ev.beat == 0f)
+                            if (crossed && lastTriggeredBeat != ev.beat) {
+                                activePreviewNotes.forEach { oldMidi -> onNoteOff(oldMidi) }
+                                lastTriggeredBeat = ev.beat
+                                activePreviewNotes = ev.midiNotes
+                                ev.midiNotes.forEach { midi -> onNoteOn(midi) }
+                            }
+                        }
                     }
+                    lastNanos = frameNanos
                 }
             }
         } finally {
@@ -149,25 +146,27 @@ fun UploadScanScreen(
         }
     }
 
-    // 22 white keys (C3 .. C6) matching the sleek wide keyboard in 08_upload_scan.jpg
-    val visibleWhiteNotes = remember {
-        PianoMath.whiteKeysInRange(48, 84) // C3..C6 (22 white keys)
-    }
+    val visibleWhiteNotes = remember { PianoMath.whiteKeysInRange(48, 84) }
 
-    // Active chord event right at playhead
-    val activeEvent = remember(activeSong.events, currentBeat) {
-        activeSong.events.firstOrNull { ev ->
-            currentBeat >= ev.beat && currentBeat <= ev.beat + ev.durationBeats
-        } ?: activeSong.events.firstOrNull()
+    // Derived discrete states only recompose when chord or second actually changes (not 90x/sec!)
+    val activeEvent by remember(activeSong.events) {
+        derivedStateOf {
+            val beat = currentBeat
+            activeSong.events.firstOrNull { ev ->
+                beat >= ev.beat && beat <= ev.beat + ev.durationBeats
+            } ?: activeSong.events.firstOrNull()
+        }
     }
     val activeChordName = activeEvent?.chord ?: activeSong.chords.firstOrNull().orEmpty()
     val highlightedKeys = remember(activeEvent) {
         activeEvent?.midiNotes?.associateWith { null } ?: emptyMap()
     }
 
-    // Compute displayed time (e.g. 01:24 / 03:45)
-    val progressFraction = (currentBeat / loopBeats).coerceIn(0f, 1f)
-    val elapsedSec = (progressFraction * activeSong.durationSeconds).toInt()
+    val elapsedSec by remember(activeSong.durationSeconds, loopBeats) {
+        derivedStateOf {
+            ((currentBeat / loopBeats).coerceIn(0f, 1f) * activeSong.durationSeconds).toInt()
+        }
+    }
     val timeText = "${formatTime(elapsedSec)} / ${formatTime(activeSong.durationSeconds)}"
 
     Column(
@@ -176,7 +175,7 @@ fun UploadScanScreen(
             .background(SurdoColors.OledBlack)
             .padding(top = 8.dp, bottom = 6.dp)
     ) {
-        // TOP ROW: < Back | Upload Audio button | Waveform | Play/Pause | 0.75x / 1.0x speed
+        // TOP ROW
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -196,14 +195,13 @@ fun UploadScanScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                    imageVector = SurdoIcons.ArrowLeft,
                     contentDescription = "Back to Library",
                     tint = SurdoColors.TextSecondary,
                     modifier = Modifier.size(22.dp)
                 )
             }
 
-            // Outlined "Upload Audio" pill matching 08_upload_scan.jpg
             Row(
                 modifier = Modifier
                     .height(34.dp)
@@ -216,7 +214,7 @@ fun UploadScanScreen(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.FileUpload,
+                    imageVector = SurdoIcons.Upload,
                     contentDescription = null,
                     tint = SurdoColors.PureWhite,
                     modifier = Modifier.size(15.dp)
@@ -229,15 +227,13 @@ fun UploadScanScreen(
                 )
             }
 
-            // Waveform visualization
             WaveformCanvas(
-                progress = progressFraction,
+                progressProvider = { (currentBeat / loopBeats).coerceIn(0f, 1f) },
                 modifier = Modifier
                     .weight(1f)
                     .height(32.dp)
             )
 
-            // Circular Play / Pause button
             Box(
                 modifier = Modifier
                     .size(34.dp)
@@ -248,14 +244,13 @@ fun UploadScanScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    imageVector = if (isPlaying) SurdoIcons.Pause else SurdoIcons.Play,
                     contentDescription = if (isPlaying) "Pause" else "Play",
                     tint = SurdoColors.PureWhite,
                     modifier = Modifier.size(18.dp)
                 )
             }
 
-            // Speed segmented pill: 0.75x | 1.0x
             Row(
                 modifier = Modifier
                     .height(34.dp)
@@ -272,7 +267,7 @@ fun UploadScanScreen(
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        // SUB-HEADER ROW: Time | Detected Chord Circles (C, G, Am, F) | Song Title • BPM
+        // SUB-HEADER ROW
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -303,7 +298,6 @@ fun UploadScanScreen(
                                 shape = CircleShape
                             )
                             .clickable {
-                                // Jump playhead to this chord
                                 activeSong.events.firstOrNull { it.chord == chord }?.let {
                                     currentBeat = it.beat
                                 }
@@ -348,11 +342,11 @@ fun UploadScanScreen(
         Spacer(modifier = Modifier.height(4.dp))
         HorizontalDivider(color = SurdoColors.HairlineDivider, thickness = 0.75.dp)
 
-        // MIDDLE FALLING NOTES PIANO ROLL (matches 08_upload_scan.jpg)
+        // MIDDLE FALLING NOTES PIANO ROLL (draw-phase currentBeatProvider = 90Hz silky!)
         FallingNotesCanvas(
             visibleWhiteMidiNotes = visibleWhiteNotes,
             events = activeSong.events,
-            currentBeat = currentBeat,
+            currentBeatProvider = { currentBeat },
             loopBeats = loopBeats,
             modifier = Modifier
                 .fillMaxWidth()
@@ -363,7 +357,7 @@ fun UploadScanScreen(
         // BOTTOM INTERACTIVE PLAYABLE KEYBOARD
         PianoKeyboardView(
             visibleWhiteMidiNotes = visibleWhiteNotes,
-            pressedMidiNotes = pressedMidiNotes,
+            pressedMidiNotesProvider = pressedMidiNotesProvider,
             onNoteOn = onNoteOn,
             onNoteOff = onNoteOff,
             showLabels = false,
@@ -397,27 +391,34 @@ private fun SpeedChip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun WaveformCanvas(progress: Float, modifier: Modifier = Modifier) {
+private fun WaveformCanvas(
+    progressProvider: () -> Float,
+    modifier: Modifier = Modifier
+) {
+    val barAmps = remember {
+        FloatArray(68) { i ->
+            (0.18f + 0.78f * abs(sin(i * 0.47f) * sin(i * 0.19f + 1.1f))).coerceIn(0.15f, 0.95f)
+        }
+    }
     Canvas(modifier = modifier) {
-        val barCount = 68
+        val barCount = barAmps.size
         val step = size.width / barCount.toFloat()
         val barWidth = (step * 0.48f).coerceAtLeast(1.5f)
         val centerY = size.height * 0.5f
-        val playheadX = size.width * progress.coerceIn(0f, 1f)
+        val playheadX = size.width * progressProvider().coerceIn(0f, 1f)
+        val corner = CornerRadius(barWidth / 2f, barWidth / 2f)
 
         for (i in 0 until barCount) {
             val x = i * step + step * 0.25f
-            val amp = (0.18f + 0.78f * abs(sin(i * 0.47f) * sin(i * 0.19f + 1.1f))).coerceIn(0.15f, 0.95f)
-            val barH = size.height * amp
+            val barH = size.height * barAmps[i]
             val isPlayed = x <= playheadX
             drawRoundRect(
                 color = if (isPlayed) Color(0xFFE5E5EA) else Color(0xFF545458),
                 topLeft = Offset(x, centerY - barH * 0.5f),
                 size = Size(barWidth, barH),
-                cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+                cornerRadius = corner
             )
         }
-        // Subtle playhead cursor line
         drawLine(
             color = SurdoColors.PureWhite,
             start = Offset(playheadX, 0f),
@@ -431,20 +432,28 @@ private fun WaveformCanvas(progress: Float, modifier: Modifier = Modifier) {
 private fun FallingNotesCanvas(
     visibleWhiteMidiNotes: List<Int>,
     events: List<SongNoteEvent>,
-    currentBeat: Float,
+    currentBeatProvider: () -> Float,
     loopBeats: Float,
     modifier: Modifier = Modifier
 ) {
+    // Pre-compute MIDI -> normalized X/width fraction once so 90Hz draw has zero lookups!
+    val whiteIndexByMidi = remember(visibleWhiteMidiNotes) {
+        val map = HashMap<Int, Int>(visibleWhiteMidiNotes.size * 2)
+        visibleWhiteMidiNotes.forEachIndexed { idx, midi -> map[midi] = idx }
+        map
+    }
+
     Canvas(modifier = modifier.background(SurdoColors.OledBlack)) {
         val w = size.width
         val h = size.height
-        if (visibleWhiteMidiNotes.isEmpty() || w <= 0f || h <= 0f) return@Canvas
+        val whiteCount = visibleWhiteMidiNotes.size
+        if (whiteCount == 0 || w <= 0f || h <= 0f) return@Canvas
 
-        val whiteW = w / visibleWhiteMidiNotes.size.toFloat()
+        val whiteW = w / whiteCount.toFloat()
+        val currentBeat = currentBeatProvider()
 
-        // Faint vertical octave guide lines (at C keys)
-        visibleWhiteMidiNotes.forEachIndexed { idx, midi ->
-            if (midi % 12 == 0) {
+        for (idx in 0 until whiteCount) {
+            if (visibleWhiteMidiNotes[idx] % 12 == 0) {
                 val x = idx * whiteW
                 drawLine(
                     color = Color(0xFF1C1C1E),
@@ -455,50 +464,52 @@ private fun FallingNotesCanvas(
             }
         }
 
-        // Map MIDI note to horizontal X & width matching PianoKeyboardView below
-        fun noteSpan(midi: Int): Pair<Float, Float>? {
-            val whiteIdx = visibleWhiteMidiNotes.indexOf(midi)
-            if (whiteIdx >= 0) {
-                return (whiteIdx * whiteW + whiteW * 0.12f) to (whiteW * 0.76f)
-            }
-            if (PianoMath.isBlackKey(midi)) {
-                val prevWhiteIdx = visibleWhiteMidiNotes.indexOf(midi - 1)
-                if (prevWhiteIdx >= 0) {
-                    val bw = whiteW * 0.58f
-                    return ((prevWhiteIdx + 1) * whiteW - bw * 0.5f) to bw
-                }
-            }
-            return null
-        }
-
         val visibleBeatsAhead = 6.5f
         val pxPerBeat = h / visibleBeatsAhead
-        val radius = 5.dp.toPx()
+        val minBarH = 18.dp.toPx()
+        val corner = CornerRadius(5.dp.toPx(), 5.dp.toPx())
 
-        events.forEach { ev ->
+        for (eIdx in events.indices) {
+            val ev = events[eIdx]
             var deltaBeat = ev.beat - currentBeat
             if (deltaBeat < -ev.durationBeats) deltaBeat += loopBeats
 
             val barBottomY = h - (deltaBeat * pxPerBeat)
-            val barHeight = (ev.durationBeats * pxPerBeat).coerceAtLeast(18.dp.toPx())
+            val barHeight = (ev.durationBeats * pxPerBeat).coerceAtLeast(minBarH)
             val barTopY = barBottomY - barHeight
 
             if (barBottomY >= 0f && barTopY <= h + 12f) {
                 val isCurrent = deltaBeat <= 0.25f && deltaBeat >= -ev.durationBeats
                 val barColor = if (isCurrent) SurdoColors.AppleBlue else Color(0xFF8E8E93)
+                val clippedTop = barTopY.coerceAtLeast(0f)
+                val clippedBottom = barBottomY.coerceAtMost(h)
+                val drawH = (clippedBottom - clippedTop).coerceAtLeast(0f)
 
-                ev.midiNotes.forEach { midi ->
-                    val span = noteSpan(midi) ?: return@forEach
-                    val clippedTop = barTopY.coerceAtLeast(0f)
-                    val clippedBottom = barBottomY.coerceAtMost(h)
-                    val drawH = (clippedBottom - clippedTop).coerceAtLeast(0f)
-                    if (drawH > 2f) {
-                        drawRoundRect(
-                            color = barColor,
-                            topLeft = Offset(span.first, clippedTop),
-                            size = Size(span.second, drawH),
-                            cornerRadius = CornerRadius(radius, radius)
-                        )
+                if (drawH > 2f) {
+                    val notes = ev.midiNotes
+                    for (nIdx in notes.indices) {
+                        val midi = notes[nIdx]
+                        val whiteIdx = whiteIndexByMidi[midi]
+                        var leftX = -1f
+                        var barW = 0f
+                        if (whiteIdx != null) {
+                            leftX = whiteIdx * whiteW + whiteW * 0.12f
+                            barW = whiteW * 0.76f
+                        } else if (PianoMath.isBlackKey(midi)) {
+                            val prevIdx = whiteIndexByMidi[midi - 1]
+                            if (prevIdx != null) {
+                                barW = whiteW * 0.58f
+                                leftX = (prevIdx + 1) * whiteW - barW * 0.5f
+                            }
+                        }
+                        if (leftX >= 0f) {
+                            drawRoundRect(
+                                color = barColor,
+                                topLeft = Offset(leftX, clippedTop),
+                                size = Size(barW, drawH),
+                                cornerRadius = corner
+                            )
+                        }
                     }
                 }
             }

@@ -27,7 +27,6 @@ import com.surdoplay.app.viewmodel.SurdoplayViewModel
 fun SurdoplayApp(viewModel: SurdoplayViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Handle system back gesture gracefully across sheets and sub-screens
     BackHandler(enabled = state.activePlaySheet != PlaySheet.NONE || state.route != SurdoRoute.MainTab(AppTab.HOME)) {
         when {
             state.activePlaySheet != PlaySheet.NONE -> viewModel.cancelPlaySheet()
@@ -38,7 +37,6 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
         }
     }
 
-    // True edge-to-edge fullscreen OLED black container (status & nav bars hidden in MainActivity)
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -62,7 +60,7 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
                         AppTab.PLAY -> PlayScreen(
                             settings = state.settings,
                             scrollFraction = state.scrollFraction,
-                            pressedMidiNotes = state.pressedMidiNotes,
+                            pressedMidiNotesProvider = { viewModel.pressedMidiNotesState.value },
                             activePlaySheet = state.activePlaySheet,
                             onBackHome = { viewModel.selectTab(AppTab.HOME) },
                             onOpenInstrumentSheet = { viewModel.openPlaySheet(PlaySheet.INSTRUMENT) },
@@ -83,8 +81,9 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
 
                         AppTab.LESSONS -> LessonsRoadmapScreen(
                             lessons = state.lessons,
+                            progress = state.lessonProgress,
                             onSelectTab = viewModel::selectTab,
-                            onContinueStep = viewModel::openFingerGuide
+                            onOpenStep = viewModel::openLessonStep
                         )
 
                         AppTab.LIBRARY -> SongLibraryScreen(
@@ -103,6 +102,7 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
                     appUpdateState = state.appUpdateState,
                     contentOtaState = state.contentOtaState,
                     onUpdateSettings = viewModel::updateSettings,
+                    onPlayTestChord = viewModel::playTestChord,
                     onCheckAppUpdate = viewModel::checkForAppUpdate,
                     onDownloadAppUpdate = viewModel::downloadAndInstallAppUpdate,
                     onInstallDownloadedApk = viewModel::triggerDownloadedApkInstall,
@@ -112,8 +112,9 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
 
                 is SurdoRoute.FingerGuide -> FingerGuideScreen(
                     lessons = state.lessons,
-                    initialStepIndex = route.stepIndex,
-                    pressedMidiNotes = state.pressedMidiNotes,
+                    roadmapStepId = route.roadmapStepId,
+                    lessonProgress = state.lessonProgress,
+                    pressedMidiNotesProvider = { viewModel.pressedMidiNotesState.value },
                     showHandOverlay = state.settings.showHandOverlay,
                     useDoReMiLabels = state.settings.doReMiLabels,
                     onToggleHandOverlay = {
@@ -121,12 +122,14 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
                     },
                     onNoteOn = viewModel::onKeyPressed,
                     onNoteOff = viewModel::onKeyReleased,
+                    onExerciseCompleted = viewModel::recordExerciseCompleted,
+                    onOpenNextRoadmapStep = viewModel::openLessonStep,
                     onBack = viewModel::closeFingerGuide
                 )
 
                 is SurdoRoute.UploadScan -> UploadScanScreen(
                     song = state.activeScanSong,
-                    pressedMidiNotes = state.pressedMidiNotes,
+                    pressedMidiNotesProvider = { viewModel.pressedMidiNotesState.value },
                     statusBanner = state.statusBanner,
                     onUploadAudioUri = viewModel::handleUploadedAudioUri,
                     onDismissBanner = viewModel::clearStatusBanner,

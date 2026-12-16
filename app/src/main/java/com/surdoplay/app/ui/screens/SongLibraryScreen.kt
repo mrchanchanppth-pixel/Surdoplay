@@ -19,12 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.FileUpload
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -48,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.surdoplay.app.data.model.AppTab
 import com.surdoplay.app.data.model.SongItem
 import com.surdoplay.app.ui.components.SegmentedNavBar
+import com.surdoplay.app.ui.components.SurdoIcons
 import com.surdoplay.app.ui.theme.SurdoColors
 
 private enum class LibraryFilter(val label: String) {
@@ -121,7 +116,7 @@ fun SongLibraryScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Search,
+                    imageVector = SurdoIcons.Search,
                     contentDescription = null,
                     tint = SurdoColors.TextSecondary,
                     modifier = Modifier.size(16.dp)
@@ -191,7 +186,7 @@ fun SongLibraryScreen(
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.FileUpload,
+                    imageVector = SurdoIcons.Upload,
                     contentDescription = null,
                     tint = SurdoColors.PureWhite,
                     modifier = Modifier.size(14.dp)
@@ -304,7 +299,7 @@ private fun SongRowCard(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                imageVector = if (isFavorite) SurdoIcons.Favorite else SurdoIcons.FavoriteBorder,
                 contentDescription = "Favorite",
                 tint = if (isFavorite) SurdoColors.PureWhite else SurdoColors.TextTertiary,
                 modifier = Modifier.size(16.dp)
@@ -324,7 +319,7 @@ private fun SongRowCard(
             horizontalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Icon(
-                imageVector = Icons.Rounded.PlayArrow,
+                imageVector = SurdoIcons.Play,
                 contentDescription = null,
                 tint = SurdoColors.PureBlack,
                 modifier = Modifier.size(15.dp)

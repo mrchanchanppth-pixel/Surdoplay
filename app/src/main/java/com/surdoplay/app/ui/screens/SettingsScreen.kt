@@ -3,7 +3,6 @@ package com.surdoplay.app.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,20 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.rounded.VolumeDown
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Piano
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,21 +23,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.surdoplay.app.BuildConfig
 import com.surdoplay.app.data.model.AppUpdateState
 import com.surdoplay.app.data.model.ContentOtaState
+import com.surdoplay.app.data.model.PianoMath
 import com.surdoplay.app.data.model.UserSettings
 import com.surdoplay.app.ui.components.AppleSlider
 import com.surdoplay.app.ui.components.AppleSwitch
+import com.surdoplay.app.ui.components.SurdoIcons
 import com.surdoplay.app.ui.theme.SurdoColors
+import kotlin.math.roundToInt
 
 /**
  * Screen 04: Piano Settings Screen matching 04_settings.jpg
- * Top bar: < Piano | Piano Settings | Done
- * Two-column iOS grouped cards for KEYBOARD & AUDIO, followed by scrollable UPDATES & CONTENT (Dual Updaters).
+ * All keyboard layout toggles & sliders and C++ Oboe DSP audio controls update live and persist to DataStore.
  */
 @Composable
 fun SettingsScreen(
@@ -57,19 +48,30 @@ fun SettingsScreen(
     appUpdateState: AppUpdateState,
     contentOtaState: ContentOtaState,
     onUpdateSettings: ((UserSettings) -> UserSettings) -> Unit,
+    onPlayTestChord: () -> Unit,
     onCheckAppUpdate: () -> Unit,
     onDownloadAppUpdate: () -> Unit,
     onInstallDownloadedApk: () -> Unit,
     onSyncContentOta: () -> Unit,
     onDone: () -> Unit
 ) {
+    val totalWhites = PianoMath.whiteKeysInRange(
+        settings.keyboardSize.startMidi,
+        settings.keyboardSize.endMidi
+    ).size
+    val visibleWhites = PianoMath.visibleWhiteKeyCount(
+        totalWhiteKeys = totalWhites,
+        keySizeZoom = settings.keySizeZoom,
+        fitAllKeys = settings.fitAllKeys
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(SurdoColors.OledBlack)
             .padding(horizontal = 36.dp, vertical = 12.dp)
     ) {
-        // Header bar matching 04_settings.jpg: "< Piano" | "Piano Settings" | "Done"
+        // Header bar: "< Piano" | "Piano Settings" | "Done"
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -83,10 +85,10 @@ fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                    imageVector = SurdoIcons.ArrowLeft,
                     contentDescription = "Back to Piano",
                     tint = SurdoColors.AppleBlue,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(22.dp)
                 )
                 Text(
                     text = "Piano",
@@ -117,7 +119,6 @@ fun SettingsScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // Scrollable content body: Core 2-column KEYBOARD + AUDIO cards on top, Dual Updaters below
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -139,31 +140,46 @@ fun SettingsScreen(
                             .clip(RoundedCornerShape(14.dp))
                             .background(SurdoColors.CardSurface)
                     ) {
-                        // Key Size Zoom slider
+                        // Key Size Zoom slider (automatically turns off Fit All Keys so zoom applies immediately)
                         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                            Text(
-                                text = "Key Size Zoom",
-                                color = SurdoColors.TextPrimary,
-                                fontSize = 14.sp
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Key Size Zoom",
+                                    color = SurdoColors.TextPrimary,
+                                    fontSize = 14.sp
+                                )
+                                Text(
+                                    text = if (settings.fitAllKeys) "Fit All ($totalWhites)" else "$visibleWhites white keys",
+                                    color = SurdoColors.TextSecondary,
+                                    fontSize = 12.sp
+                                )
+                            }
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Piano,
+                                    imageVector = SurdoIcons.Piano,
                                     contentDescription = "Smaller keys",
                                     tint = SurdoColors.TextSecondary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 AppleSlider(
                                     value = settings.keySizeZoom,
-                                    onValueChange = { z -> onUpdateSettings { it.copy(keySizeZoom = z) } },
+                                    onValueChange = { z ->
+                                        onUpdateSettings {
+                                            it.copy(keySizeZoom = z, fitAllKeys = false)
+                                        }
+                                    },
                                     modifier = Modifier.weight(1f)
                                 )
                                 Icon(
-                                    imageVector = Icons.Rounded.Piano,
+                                    imageVector = SurdoIcons.Piano,
                                     contentDescription = "Larger keys",
                                     tint = SurdoColors.TextSecondary,
                                     modifier = Modifier.size(22.dp)
@@ -203,29 +219,72 @@ fun SettingsScreen(
                     }
                 }
 
-                // RIGHT COLUMN: AUDIO
+                // RIGHT COLUMN: AUDIO (Live C++ Oboe DSP)
                 Column(modifier = Modifier.weight(1f)) {
-                    SectionHeader("AUDIO")
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 10.dp, end = 4.dp, bottom = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "AUDIO",
+                            color = SurdoColors.TextSecondary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            letterSpacing = 0.6.sp
+                        )
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(SurdoColors.ElevatedSurface)
+                                .clickable(onClick = onPlayTestChord)
+                                .padding(horizontal = 10.dp, vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = SurdoIcons.Play,
+                                contentDescription = "Test DSP sound",
+                                tint = SurdoColors.AppleBlue,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = "Test Sound",
+                                color = SurdoColors.AppleBlue,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
                             .background(SurdoColors.CardSurface)
                     ) {
-                        // Bass slider
+                        // Bass Biquad Low-Shelf DSP slider
                         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                            Text(
-                                text = "Bass",
-                                color = SurdoColors.TextPrimary,
-                                fontSize = 14.sp
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("Bass", color = SurdoColors.TextPrimary, fontSize = 14.sp)
+                                Text(
+                                    text = "${(settings.bass * 100).roundToInt()}%",
+                                    color = SurdoColors.TextSecondary,
+                                    fontSize = 12.sp
+                                )
+                            }
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.GraphicEq,
+                                    imageVector = SurdoIcons.GraphicEq,
                                     contentDescription = "Bass",
                                     tint = SurdoColors.TextSecondary,
                                     modifier = Modifier.size(18.dp)
@@ -240,20 +299,26 @@ fun SettingsScreen(
 
                         CardDivider()
 
-                        // Reverb slider
+                        // Stereo Hall Reverb DSP slider
                         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                            Text(
-                                text = "Reverb",
-                                color = SurdoColors.TextPrimary,
-                                fontSize = 14.sp
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("Reverb", color = SurdoColors.TextPrimary, fontSize = 14.sp)
+                                Text(
+                                    text = "${(settings.reverb * 100).roundToInt()}%",
+                                    color = SurdoColors.TextSecondary,
+                                    fontSize = 12.sp
+                                )
+                            }
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Waves,
+                                    imageVector = SurdoIcons.Waves,
                                     contentDescription = "Reverb",
                                     tint = SurdoColors.TextSecondary,
                                     modifier = Modifier.size(18.dp)
@@ -268,20 +333,26 @@ fun SettingsScreen(
 
                         CardDivider()
 
-                        // Volume slider
+                        // Master Volume DSP slider
                         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                            Text(
-                                text = "Volume",
-                                color = SurdoColors.TextPrimary,
-                                fontSize = 14.sp
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("Volume", color = SurdoColors.TextPrimary, fontSize = 14.sp)
+                                Text(
+                                    text = "${(settings.volume * 100).roundToInt()}%",
+                                    color = SurdoColors.TextSecondary,
+                                    fontSize = 12.sp
+                                )
+                            }
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.VolumeDown,
+                                    imageVector = SurdoIcons.VolumeDown,
                                     contentDescription = "Low Volume",
                                     tint = SurdoColors.TextSecondary,
                                     modifier = Modifier.size(18.dp)
@@ -292,7 +363,7 @@ fun SettingsScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                    imageVector = SurdoIcons.VolumeUp,
                                     contentDescription = "High Volume",
                                     tint = SurdoColors.TextSecondary,
                                     modifier = Modifier.size(18.dp)
@@ -303,7 +374,7 @@ fun SettingsScreen(
                 }
             }
 
-            // DUAL UPDATE SYSTEM SECTION (App Releases APK Updater + Content JSON OTA Updater)
+            // DUAL UPDATE SYSTEM SECTION
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(20.dp),
@@ -321,41 +392,35 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.SystemUpdate,
-                                    contentDescription = null,
-                                    tint = SurdoColors.AppleBlue,
-                                    modifier = Modifier.size(18.dp)
+                            Icon(
+                                imageVector = SurdoIcons.SystemUpdate,
+                                contentDescription = null,
+                                tint = SurdoColors.AppleBlue,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Column {
+                                Text(
+                                    text = "Surdoplay v${BuildConfig.VERSION_NAME}",
+                                    color = SurdoColors.TextPrimary,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium
                                 )
-                                Column {
-                                    Text(
-                                        text = "Surdoplay v${BuildConfig.VERSION_NAME}",
-                                        color = SurdoColors.TextPrimary,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                    Text(
-                                        text = when (appUpdateState) {
-                                            is AppUpdateState.Idle -> "Check mrchanchanppth-pixel/Surdoplay releases"
-                                            is AppUpdateState.Checking -> "Checking GitHub Releases..."
-                                            is AppUpdateState.UpToDate -> "You are on the latest version (v${appUpdateState.currentVersion})."
-                                            is AppUpdateState.UpdateAvailable -> "v${appUpdateState.latestVersion} available (${appUpdateState.assetName})"
-                                            is AppUpdateState.Downloading -> "Downloading APK... ${appUpdateState.progressPercent}%"
-                                            is AppUpdateState.ReadyToInstall -> "v${appUpdateState.version} ready to install"
-                                            is AppUpdateState.Error -> appUpdateState.message
-                                        },
-                                        color = if (appUpdateState is AppUpdateState.Error) SurdoColors.AppleRed else SurdoColors.TextSecondary,
-                                        fontSize = 12.sp
-                                    )
-                                }
+                                Text(
+                                    text = when (appUpdateState) {
+                                        is AppUpdateState.Idle -> "Check mrchanchanppth-pixel/Surdoplay releases"
+                                        is AppUpdateState.Checking -> "Checking GitHub Releases..."
+                                        is AppUpdateState.UpToDate -> "You are on the latest version (v${appUpdateState.currentVersion})."
+                                        is AppUpdateState.UpdateAvailable -> "v${appUpdateState.latestVersion} available (${appUpdateState.assetName})"
+                                        is AppUpdateState.Downloading -> "Downloading APK... ${appUpdateState.progressPercent}%"
+                                        is AppUpdateState.ReadyToInstall -> "v${appUpdateState.version} ready to install"
+                                        is AppUpdateState.Error -> appUpdateState.message
+                                    },
+                                    color = if (appUpdateState is AppUpdateState.Error) SurdoColors.AppleRed else SurdoColors.TextSecondary,
+                                    fontSize = 12.sp
+                                )
                             }
                         }
 
@@ -423,7 +488,7 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.CloudDownload,
+                                imageVector = SurdoIcons.CloudDownload,
                                 contentDescription = null,
                                 tint = SurdoColors.AppleGreen,
                                 modifier = Modifier.size(18.dp)
@@ -465,7 +530,7 @@ fun SettingsScreen(
                             ActionPillButton(
                                 label = "Sync Lessons & Songs",
                                 isPrimary = false,
-                                icon = Icons.Rounded.Refresh,
+                                icon = SurdoIcons.Refresh,
                                 onClick = onSyncContentOta
                             )
                         }
@@ -525,7 +590,7 @@ private fun SettingsToggleRow(
 private fun ActionPillButton(
     label: String,
     isPrimary: Boolean,
-    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    icon: ImageVector? = null,
     onClick: () -> Unit
 ) {
     Row(

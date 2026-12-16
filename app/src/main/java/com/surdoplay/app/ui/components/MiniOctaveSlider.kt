@@ -36,23 +36,25 @@ import androidx.compose.ui.unit.sp
 import com.surdoplay.app.ui.theme.SurdoColors
 
 /**
- * Horizontal mini-keyboard octave slider matching the right side of the top bar in 02_play_piano.jpg.
+ * 90Hz zero-recomposition horizontal mini-keyboard octave slider matching 02_play_piano.jpg.
+ * Defers [scrollFractionProvider] reads to the Canvas draw phase so dragging is silky smooth.
  */
 @Composable
 fun MiniOctaveSlider(
     totalWhiteKeys: Int,
     visibleWhiteKeys: Int,
-    scrollFraction: Float,
+    scrollFractionProvider: () -> Float,
     onScrollFractionChange: (Float) -> Unit,
     onShiftOctave: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val currentScroll by rememberUpdatedState(scrollFraction)
+    val currentProvider by rememberUpdatedState(scrollFractionProvider)
     val currentOnChange by rememberUpdatedState(onScrollFractionChange)
     var trackWidthPx by remember { mutableFloatStateOf(1f) }
 
     val windowRatio = (visibleWhiteKeys.toFloat() / totalWhiteKeys.coerceAtLeast(1).toFloat())
         .coerceIn(0.18f, 1f)
+    val isScrollable = windowRatio < 0.999f
 
     Row(
         modifier = modifier
@@ -63,24 +65,22 @@ fun MiniOctaveSlider(
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Minus octave shift button
         Box(
             modifier = Modifier
                 .width(28.dp)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(7.dp))
-                .clickable { onShiftOctave(-1) },
+                .clickable(enabled = isScrollable) { onShiftOctave(-1) },
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = "−",
-                color = SurdoColors.TextSecondary,
+                color = if (isScrollable) SurdoColors.TextSecondary else SurdoColors.TextTertiary,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Medium
             )
         }
 
-        // Miniature keyboard graphic + draggable viewport highlight
         Canvas(
             modifier = Modifier
                 .weight(1f)
@@ -103,7 +103,7 @@ fun MiniOctaveSlider(
                         if (windowRatio < 0.999f) {
                             val maxLeft = (trackWidthPx * (1f - windowRatio)).coerceAtLeast(1f)
                             val deltaFraction = dragAmount / maxLeft
-                            currentOnChange((currentScroll + deltaFraction).coerceIn(0f, 1f))
+                            currentOnChange((currentProvider() + deltaFraction).coerceIn(0f, 1f))
                         }
                     }
                 }
@@ -112,65 +112,65 @@ fun MiniOctaveSlider(
             val h = size.height
             val keyW = w / totalWhiteKeys.coerceAtLeast(1).toFloat()
             val winWidth = w * windowRatio
-            val winLeft = (w - winWidth) * scrollFraction.coerceIn(0f, 1f)
+            val scrollFraction = scrollFractionProvider().coerceIn(0f, 1f)
+            val winLeft = (w - winWidth) * scrollFraction
             val winRight = winLeft + winWidth
 
-            val blackPattern = setOf(0, 1, 3, 4, 5)
+            val yPad = 1.dp.toPx()
+            val keyH = h - 2f * yPad
+            val blackW = (keyW * 0.62f).coerceAtLeast(1.2f)
+            val blackH = keyH * 0.58f
 
-            // Draw mini white keys (brighter inside viewport, muted outside)
             for (i in 0 until totalWhiteKeys) {
                 val x = i * keyW
                 val keyCenter = x + keyW * 0.5f
                 val inWindow = keyCenter in winLeft..winRight
                 drawRect(
                     color = if (inWindow) Color(0xFFE5E5EA) else Color(0xFF48484A),
-                    topLeft = Offset(x + 0.4f, 1.dp.toPx()),
-                    size = Size((keyW - 0.8f).coerceAtLeast(0.8f), h - 2.dp.toPx())
+                    topLeft = Offset(x + 0.4f, yPad),
+                    size = Size((keyW - 0.8f).coerceAtLeast(0.8f), keyH)
                 )
             }
 
-            // Draw mini black keys
-            val blackW = (keyW * 0.62f).coerceAtLeast(1.2f)
-            val blackH = (h - 2.dp.toPx()) * 0.58f
             for (i in 0 until totalWhiteKeys - 1) {
-                if ((i % 7) in blackPattern) {
+                val mod7 = i % 7
+                if (mod7 == 0 || mod7 == 1 || mod7 == 3 || mod7 == 4 || mod7 == 5) {
                     val bx = (i + 1) * keyW - blackW * 0.5f
                     drawRect(
                         color = Color(0xFF141416),
-                        topLeft = Offset(bx, 1.dp.toPx()),
+                        topLeft = Offset(bx, yPad),
                         size = Size(blackW, blackH)
                     )
                 }
             }
 
-            // Highlighted translucent viewport frame matching 02_play_piano.jpg
+            val frameCorner = CornerRadius(4.dp.toPx(), 4.dp.toPx())
             drawRoundRect(
                 color = SurdoColors.PureWhite.copy(alpha = 0.14f),
                 topLeft = Offset(winLeft, 0f),
                 size = Size(winWidth, h),
-                cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+                cornerRadius = frameCorner
             )
             drawRoundRect(
                 color = Color(0xFFD1D1D6),
                 topLeft = Offset(winLeft, 0f),
                 size = Size(winWidth, h),
-                cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+                cornerRadius = frameCorner,
                 style = Stroke(width = 1.5.dp.toPx())
             )
         }
 
-        // Plus octave shift button
         Box(
             modifier = Modifier
                 .width(28.dp)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(7.dp))
-                .clickable { onShiftOctave(+1) },
+                .clickable(enabled = isScrollable) { onShiftOctave(+1) },
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = "+",
-                color = SurdoColors.TextSecondary,
+                color = if (isScrollable) SurdoColors.TextSecondary else SurdoColors.TextTertiary,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Medium
             )
