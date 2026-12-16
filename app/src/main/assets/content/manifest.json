@@ -1,0 +1,7 @@
+{
+  "contentVersion": 1,
+  "updatedAt": "2026-12-16T00:00:00Z",
+  "releaseNotes": "Stage 1 starter lessons, chord finger guides, and song library.",
+  "lessonsFile": "lessons.json",
+  "songsFile": "songs.json"
+}

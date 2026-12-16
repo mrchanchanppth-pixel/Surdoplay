@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "streakDays": 14,
+  "currentStepIndex": 1,
+  "completionPercent": 25,
+  "roadmapSteps": [
+    {
+      "id": "step_keys",
+      "number": 1,
+      "title": "1. Keys",
+      "iconType": "KEYS",
+      "status": "COMPLETED",
+      "description": "Locate C, D, E and black-key groups across the keyboard."
+    },
+    {
+      "id": "step_fingers",
+      "number": 2,
+      "title": "2. Fingers 1-5",
+      "iconType": "FINGERS",
+      "status": "CURRENT",
+      "description": "Build balanced right-hand posture and triad fingerings."
+    },
+    {
+      "id": "step_chords",
+      "number": 3,
+      "title": "3. Chords",
+      "iconType": "CHORDS",
+      "status": "LOCKED",
+      "description": "Master major, minor, and seventh chords in root position."
+    },
+    {
+      "id": "step_songs",
+      "number": 4,
+      "title": "4. Songs",
+      "iconType": "SONGS",
+      "status": "LOCKED",
+      "description": "Play complete chord progressions along with auto rhythm."
+    }
+  ],
+  "fingerGuideSteps": [
+    {
+      "stepNumber": 1,
+      "title": "Middle C Anchor",
+      "subtitle": "Right Hand • Single Note",
+      "handLabel": "Right Hand • Finger 1",
+      "instruction": "Press the highlighted Middle C key with your thumb",
+      "notes": [
+        { "midi": 60, "finger": 1 }
+      ]
+    },
+    {
+      "stepNumber": 2,
+      "title": "C Major",
+      "subtitle": "Root Position • Triad",
+      "handLabel": "Right Hand • Fingers 1, 3, 5",
+      "instruction": "Press highlighted keys together to play C Major",
+      "notes": [
+        { "midi": 60, "finger": 1 },
+        { "midi": 64, "finger": 3 },
+        { "midi": 67, "finger": 5 }
+      ]
+    },
+    {
+      "stepNumber": 3,
+      "title": "F Major",
+      "subtitle": "Root Position • Triad",
+      "handLabel": "Right Hand • Fingers 1, 3, 5",
+      "instruction": "Press highlighted keys together to play F Major",
+      "notes": [
+        { "midi": 65, "finger": 1 },
+        { "midi": 69, "finger": 3 },
+        { "midi": 72, "finger": 5 }
+      ]
+    },
+    {
+      "stepNumber": 4,
+      "title": "G Major",
+      "subtitle": "Root Position • Triad",
+      "handLabel": "Right Hand • Fingers 1, 3, 5",
+      "instruction": "Press highlighted keys together to play G Major",
+      "notes": [
+        { "midi": 55, "finger": 1 },
+        { "midi": 59, "finger": 3 },
+        { "midi": 62, "finger": 5 }
+      ]
+    },
+    {
+      "stepNumber": 5,
+      "title": "A Minor",
+      "subtitle": "Root Position • Minor Triad",
+      "handLabel": "Right Hand • Fingers 1, 3, 5",
+      "instruction": "Press highlighted keys together to play A Minor",
+      "notes": [
+        { "midi": 57, "finger": 1 },
+        { "midi": 60, "finger": 3 },
+        { "midi": 64, "finger": 5 }
+      ]
+    },
+    {
+      "stepNumber": 6,
+      "title": "D Minor",
+      "subtitle": "Root Position • Minor Triad",
+      "handLabel": "Right Hand • Fingers 1, 3, 5",
+      "instruction": "Press highlighted keys together to play D Minor",
+      "notes": [
+        { "midi": 62, "finger": 1 },
+        { "midi": 65, "finger": 3 },
+        { "midi": 69, "finger": 5 }
+      ]
+    },
+    {
+      "stepNumber": 7,
+      "title": "E Minor",
+      "subtitle": "Root Position • Minor Triad",
+      "handLabel": "Right Hand • Fingers 1, 3, 5",
+      "instruction": "Press highlighted keys together to play E Minor",
+      "notes": [
+        { "midi": 64, "finger": 1 },
+        { "midi": 67, "finger": 3 },
+        { "midi": 71, "finger": 5 }
+      ]
+    },
+    {
+      "stepNumber": 8,
+      "title": "C Major (1st Inv.)",
+      "subtitle": "First Inversion • Triad",
+      "handLabel": "Right Hand • Fingers 1, 2, 5",
+      "instruction": "Shift smoothly to E, G, and high C together",
+      "notes": [
+        { "midi": 64, "finger": 1 },
+        { "midi": 67, "finger": 2 },
+        { "midi": 72, "finger": 5 }
+      ]
+    },
+    {
+      "stepNumber": 9,
+      "title": "F Major (2nd Inv.)",
+      "subtitle": "Second Inversion • Triad",
+      "handLabel": "Right Hand • Fingers 1, 3, 5",
+      "instruction": "Keep thumb on C and press C, F, and A together",
+      "notes": [
+        { "midi": 60, "finger": 1 },
+        { "midi": 65, "finger": 3 },
+        { "midi": 69, "finger": 5 }
+      ]
+    },
+    {
+      "stepNumber": 10,
+      "title": "C Major 7",
+      "subtitle": "Root Position • Seventh",
+      "handLabel": "Right Hand • Fingers 1, 2, 3, 5",
+      "instruction": "Add B on top of C Major for a warm seventh chord",
+      "notes": [
+        { "midi": 60, "finger": 1 },
+        { "midi": 64, "finger": 2 },
+        { "midi": 67, "finger": 3 },
+        { "midi": 71, "finger": 5 }
+      ]
+    },
+    {
+      "stepNumber": 11,
+      "title": "G Dominant 7",
+      "subtitle": "Root Position • Seventh",
+      "handLabel": "Right Hand • Fingers 1, 2, 3, 5",
+      "instruction": "Press G, B, D, and F to feel harmonic tension",
+      "notes": [
+        { "midi": 55, "finger": 1 },
+        { "midi": 59, "finger": 2 },
+        { "midi": 62, "finger": 3 },
+        { "midi": 65, "finger": 5 }
+      ]
+    },
+    {
+      "stepNumber": 12,
+      "title": "Resolve to C Major",
+      "subtitle": "Cadence • Finale",
+      "handLabel": "Right Hand • Fingers 1, 3, 5",
+      "instruction": "Land cleanly on C Major to complete Step 2",
+      "notes": [
+        { "midi": 60, "finger": 1 },
+        { "midi": 64, "finger": 3 },
+        { "midi": 67, "finger": 5 }
+      ]
+    }
+  ]
+}
