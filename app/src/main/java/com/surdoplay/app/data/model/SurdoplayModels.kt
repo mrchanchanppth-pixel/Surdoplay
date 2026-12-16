@@ -72,7 +72,6 @@ data class UserSettings(
     val bass: Float = 0.62f,
     val reverb: Float = 0.45f,
     val volume: Float = 0.78f,
-    val showHandOverlay: Boolean = true,
     val language: AppLanguage = AppLanguage.ENGLISH,
     val keepScreenAwake: Boolean = true,
     val dailyReminderEnabled: Boolean = false
@@ -89,15 +88,15 @@ data class UserSettings(
 }
 
 data class LessonProgress(
-    val completedExerciseIds: Set<String> = emptySet(),
-    val completedStepIds: Set<String> = emptySet(),
+    val masteredLessonIds: Set<String> = emptySet(),
+    val lessonRounds: Map<String, Int> = emptyMap(),
     val streakDays: Int = 0,
     val lastPracticeEpochDay: Long = 0L
 )
 
 @Serializable
 data class ContentManifest(
-    val contentVersion: Int = 2,
+    val contentVersion: Int = 3,
     val updatedAt: String = "",
     val releaseNotes: String = "",
     val lessonsFile: String = "lessons.json",
@@ -105,45 +104,93 @@ data class ContentManifest(
 )
 
 @Serializable
-data class FingerNote(
-    val midi: Int,
-    val finger: Int
-)
-
-@Serializable
-data class FingerGuideStep(
-    val id: String = "",
-    val stepNumber: Int,
-    val title: String,
-    val subtitle: String,
-    val handLabel: String,
-    val instruction: String,
-    val notes: List<FingerNote>
-) {
-    fun resolvedId(parentStepId: String): String =
-        id.ifBlank { "${parentStepId}_ex_${stepNumber}" }
+enum class LessonTrackMode {
+    ONE_FINGER_MELODY,
+    TWO_THUMB_SPLIT,
+    EASY_POP_CHORDS,
+    FULL_SONG_PRACTICE
 }
 
 @Serializable
-data class RoadmapStep(
-    val id: String,
-    val number: Int,
-    val title: String,
-    val iconType: String,
-    val status: String = "UNLOCKED",
-    val description: String = "",
-    val exercises: List<FingerGuideStep> = emptyList()
+data class LessonChordPad(
+    val label: String,
+    val midiNotes: List<Int>
 )
 
 @Serializable
+data class LessonStepEvent(
+    val midiNotes: List<Int>,
+    val badges: Map<Int, String> = emptyMap(),
+    val chordLabel: String? = null,
+    val beatDuration: Float = 1f,
+    val sectionLabel: String? = null,
+    val promptEn: String = "",
+    val promptKm: String = ""
+) {
+    fun promptFor(language: AppLanguage): String =
+        if (language == AppLanguage.KHMER && promptKm.isNotBlank()) promptKm else promptEn
+}
+
+@Serializable
+data class CurriculumLesson(
+    val id: String,
+    val number: Int,
+    val titleEn: String,
+    val titleKm: String = "",
+    val subtitleEn: String = "",
+    val subtitleKm: String = "",
+    val instructionEn: String = "",
+    val instructionKm: String = "",
+    val bpm: Int = 72,
+    val targetTempoRatio: Float = 1.0f,
+    val keyboardStartMidi: Int = 48,
+    val keyboardEndMidi: Int = 72,
+    val recommendedLayout: String = "25 / 49 Keys",
+    val chordPads: List<LessonChordPad> = emptyList(),
+    val steps: List<LessonStepEvent> = emptyList()
+) {
+    fun titleFor(language: AppLanguage): String =
+        if (language == AppLanguage.KHMER && titleKm.isNotBlank()) titleKm else titleEn
+
+    fun subtitleFor(language: AppLanguage): String =
+        if (language == AppLanguage.KHMER && subtitleKm.isNotBlank()) subtitleKm else subtitleEn
+
+    fun instructionFor(language: AppLanguage): String =
+        if (language == AppLanguage.KHMER && instructionKm.isNotBlank()) instructionKm else instructionEn
+}
+
+@Serializable
+data class LessonTrack(
+    val id: String,
+    val order: Int,
+    val mode: LessonTrackMode,
+    val iconType: String = "MELODY",
+    val titleEn: String,
+    val titleKm: String = "",
+    val subtitleEn: String = "",
+    val subtitleKm: String = "",
+    val lessons: List<CurriculumLesson> = emptyList()
+) {
+    fun titleFor(language: AppLanguage): String =
+        if (language == AppLanguage.KHMER && titleKm.isNotBlank()) titleKm else titleEn
+
+    fun subtitleFor(language: AppLanguage): String =
+        if (language == AppLanguage.KHMER && subtitleKm.isNotBlank()) subtitleKm else subtitleEn
+}
+
+@Serializable
 data class LessonsBundle(
-    val version: Int = 2,
-    val streakDays: Int = 1,
-    val currentStepIndex: Int = 0,
-    val completionPercent: Int = 0,
-    val roadmapSteps: List<RoadmapStep> = emptyList(),
-    val fingerGuideSteps: List<FingerGuideStep> = emptyList()
-)
+    val version: Int = 3,
+    val tracks: List<LessonTrack> = emptyList()
+) {
+    fun totalLessonCount(): Int = tracks.sumOf { it.lessons.size }
+
+    fun findTrack(trackId: String): LessonTrack? =
+        tracks.firstOrNull { it.id == trackId }
+
+    fun findLesson(trackId: String, lessonId: String): CurriculumLesson? =
+        findTrack(trackId)?.lessons?.firstOrNull { it.id == lessonId }
+}
 
 @Serializable
 data class TimedChord(

@@ -14,8 +14,8 @@ android {
         applicationId = "com.surdoplay.app"
         minSdk = 31
         targetSdk = 35
-        versionCode = (System.getenv("APP_VERSION_CODE")?.toIntOrNull()) ?: 4
-        versionName = System.getenv("APP_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.4.0"
+        versionCode = (System.getenv("APP_VERSION_CODE")?.toIntOrNull()) ?: 5
+        versionName = System.getenv("APP_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

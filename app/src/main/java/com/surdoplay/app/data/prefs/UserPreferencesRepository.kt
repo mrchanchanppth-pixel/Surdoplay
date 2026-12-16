@@ -39,14 +39,13 @@ class UserPreferencesRepository(private val context: Context) {
         val BASS = floatPreferencesKey("bass")
         val REVERB = floatPreferencesKey("reverb")
         val VOLUME = floatPreferencesKey("volume")
-        val SHOW_HAND_OVERLAY = booleanPreferencesKey("show_hand_overlay")
         val LANGUAGE = stringPreferencesKey("language")
         val KEEP_SCREEN_AWAKE = booleanPreferencesKey("keep_screen_awake")
         val DAILY_REMINDER_ENABLED = booleanPreferencesKey("daily_reminder_enabled")
 
-        // Stage 2 Duolingo-style Lesson Progress & Daily Streak
-        val COMPLETED_EXERCISE_IDS = stringSetPreferencesKey("completed_exercise_ids")
-        val COMPLETED_STEP_IDS = stringSetPreferencesKey("completed_step_ids")
+        // v1.5.0 Mastery-Based Lesson Progress & Daily Streak
+        val MASTERED_LESSON_IDS = stringSetPreferencesKey("mastered_lesson_ids")
+        val LESSON_ROUNDS = stringSetPreferencesKey("lesson_rounds")
         val STREAK_DAYS = intPreferencesKey("streak_days")
         val LAST_PRACTICE_EPOCH_DAY = longPreferencesKey("last_practice_epoch_day")
     }
@@ -65,7 +64,6 @@ class UserPreferencesRepository(private val context: Context) {
             bass = (prefs[Keys.BASS] ?: 0.62f).coerceIn(0f, 1f),
             reverb = (prefs[Keys.REVERB] ?: 0.45f).coerceIn(0f, 1f),
             volume = (prefs[Keys.VOLUME] ?: 0.78f).coerceIn(0f, 1f),
-            showHandOverlay = prefs[Keys.SHOW_HAND_OVERLAY] ?: true,
             language = AppLanguage.fromName(prefs[Keys.LANGUAGE] ?: AppLanguage.ENGLISH.name),
             keepScreenAwake = prefs[Keys.KEEP_SCREEN_AWAKE] ?: true,
             dailyReminderEnabled = prefs[Keys.DAILY_REMINDER_ENABLED] ?: false
@@ -74,8 +72,8 @@ class UserPreferencesRepository(private val context: Context) {
 
     val lessonProgressFlow: Flow<LessonProgress> = context.dataStore.data.map { prefs ->
         LessonProgress(
-            completedExerciseIds = prefs[Keys.COMPLETED_EXERCISE_IDS] ?: emptySet(),
-            completedStepIds = prefs[Keys.COMPLETED_STEP_IDS] ?: emptySet(),
+            masteredLessonIds = prefs[Keys.MASTERED_LESSON_IDS] ?: emptySet(),
+            lessonRounds = LessonProgressMath.decodeLessonRounds(prefs[Keys.LESSON_ROUNDS] ?: emptySet()),
             streakDays = prefs[Keys.STREAK_DAYS] ?: 0,
             lastPracticeEpochDay = prefs[Keys.LAST_PRACTICE_EPOCH_DAY] ?: 0L
         )
@@ -96,7 +94,6 @@ class UserPreferencesRepository(private val context: Context) {
                 bass = prefs[Keys.BASS] ?: 0.62f,
                 reverb = prefs[Keys.REVERB] ?: 0.45f,
                 volume = prefs[Keys.VOLUME] ?: 0.78f,
-                showHandOverlay = prefs[Keys.SHOW_HAND_OVERLAY] ?: true,
                 language = AppLanguage.fromName(prefs[Keys.LANGUAGE] ?: AppLanguage.ENGLISH.name),
                 keepScreenAwake = prefs[Keys.KEEP_SCREEN_AWAKE] ?: true,
                 dailyReminderEnabled = prefs[Keys.DAILY_REMINDER_ENABLED] ?: false
@@ -114,7 +111,6 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.BASS] = updated.bass.coerceIn(0f, 1f)
             prefs[Keys.REVERB] = updated.reverb.coerceIn(0f, 1f)
             prefs[Keys.VOLUME] = updated.volume.coerceIn(0f, 1f)
-            prefs[Keys.SHOW_HAND_OVERLAY] = updated.showHandOverlay
             prefs[Keys.LANGUAGE] = updated.language.name
             prefs[Keys.KEEP_SCREEN_AWAKE] = updated.keepScreenAwake
             prefs[Keys.DAILY_REMINDER_ENABLED] = updated.dailyReminderEnabled
@@ -123,32 +119,39 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun resetLessonProgress() {
         context.dataStore.edit { prefs ->
-            prefs[Keys.COMPLETED_EXERCISE_IDS] = emptySet()
-            prefs[Keys.COMPLETED_STEP_IDS] = emptySet()
+            prefs[Keys.MASTERED_LESSON_IDS] = emptySet()
+            prefs[Keys.LESSON_ROUNDS] = emptySet()
             prefs[Keys.STREAK_DAYS] = 0
             prefs[Keys.LAST_PRACTICE_EPOCH_DAY] = 0L
         }
     }
 
-    suspend fun recordExerciseCompletion(
-        stepId: String,
-        exerciseId: String,
-        allExerciseIdsInStep: List<String>,
+    suspend fun recordLessonRoundPassed(
+        lessonId: String,
+        roundNumber: Int,
         todayEpochDay: Long = LocalDate.now().toEpochDay()
     ) {
+        val clampedRound = roundNumber.coerceIn(1, 3)
         context.dataStore.edit { prefs ->
-            val updatedExercises = (prefs[Keys.COMPLETED_EXERCISE_IDS] ?: emptySet()) + exerciseId
-            val updatedSteps = (prefs[Keys.COMPLETED_STEP_IDS] ?: emptySet()).toMutableSet()
-            if (allExerciseIdsInStep.isNotEmpty() && allExerciseIdsInStep.all { it in updatedExercises }) {
-                updatedSteps += stepId
+            val updatedRounds = LessonProgressMath.decodeLessonRounds(
+                prefs[Keys.LESSON_ROUNDS] ?: emptySet()
+            ).toMutableMap()
+            val previousRound = updatedRounds[lessonId] ?: 0
+            updatedRounds[lessonId] = maxOf(previousRound, clampedRound)
+
+            val updatedMastered = (prefs[Keys.MASTERED_LESSON_IDS] ?: emptySet()).toMutableSet()
+            if (clampedRound >= 3) {
+                updatedMastered += lessonId
             }
+
             val (nextStreak, nextDay) = LessonProgressMath.updateDailyStreak(
                 currentStreak = prefs[Keys.STREAK_DAYS] ?: 0,
                 lastPracticeEpochDay = prefs[Keys.LAST_PRACTICE_EPOCH_DAY] ?: 0L,
                 todayEpochDay = todayEpochDay
             )
-            prefs[Keys.COMPLETED_EXERCISE_IDS] = updatedExercises
-            prefs[Keys.COMPLETED_STEP_IDS] = updatedSteps
+
+            prefs[Keys.LESSON_ROUNDS] = LessonProgressMath.encodeLessonRounds(updatedRounds)
+            prefs[Keys.MASTERED_LESSON_IDS] = updatedMastered
             prefs[Keys.STREAK_DAYS] = nextStreak
             prefs[Keys.LAST_PRACTICE_EPOCH_DAY] = nextDay
         }

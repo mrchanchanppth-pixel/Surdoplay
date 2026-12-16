@@ -54,4 +54,61 @@ class Stage3SettingsAndStringsTest {
         assertTrue(km.startPlaying.isNotBlank())
         assertTrue(km.resetLessonProgress.isNotBlank())
     }
+
+    @Test
+    fun lessonsRedesignCoachLoopAndCheckInStringsAreLocalizedInEnglishAndKhmer() {
+        val en = SurdoLocalization.forLanguage(AppLanguage.ENGLISH)
+        val km = SurdoLocalization.forLanguage(AppLanguage.KHMER)
+
+        // Exact Coach Round 2, Mistake, and Check-In Modal copy in EN & KM
+        assertEquals("Repeat once more to build muscle memory!", en.coachRound2Prompt)
+        assertEquals("ចុចម្តងទៀត ដើម្បីឱ្យចាំដៃ!", km.coachRound2Prompt)
+        assertEquals("Almost! Try that round again", en.coachMistakeRetry)
+        assertEquals("ខុសបន្តិចហើយ សាកម្តងទៀតដើម្បីឱ្យចាំដៃ!", km.coachMistakeRetry)
+        assertEquals("Got it and feel confident?", en.checkInTitle)
+        assertEquals("តើអ្នកយល់ និងចាំដៃហើយឬនៅ?", km.checkInTitle)
+        assertEquals("Practice Again", en.practiceAgain)
+        assertEquals("ហាត់ម្តងទៀត", km.practiceAgain)
+        assertEquals("Next Lesson", en.nextLesson)
+        assertEquals("មេរៀនបន្ទាប់", km.nextLesson)
+
+        val allNewPairs = listOf(
+            en.lessonsHubTitle to km.lessonsHubTitle,
+            en.lessonsMasteredSummary to km.lessonsMasteredSummary,
+            en.lessonsCountSuffix to km.lessonsCountSuffix,
+            en.lessonPrefix to km.lessonPrefix,
+            en.startLesson to km.startLesson,
+            en.continueLesson to km.continueLesson,
+            en.masteredBadge to km.masteredBadge,
+            en.lockedLessonHint to km.lockedLessonHint,
+            en.roundPrefix to km.roundPrefix,
+            en.round1Title to km.round1Title,
+            en.round2Title to km.round2Title,
+            en.round3Title to km.round3Title,
+            en.coachRound1Prompt to km.coachRound1Prompt,
+            en.coachRound2Prompt to km.coachRound2Prompt,
+            en.coachRound3Prompt to km.coachRound3Prompt,
+            en.coachMistakeRetry to km.coachMistakeRetry,
+            en.coachRoundPassed to km.coachRoundPassed,
+            en.coachTimingRetry to km.coachTimingRetry,
+            en.checkInTitle to km.checkInTitle,
+            en.checkInSubtitle to km.checkInSubtitle,
+            en.practiceAgain to km.practiceAgain,
+            en.nextLesson to km.nextLesson,
+            en.backToTrack to km.backToTrack,
+            en.playPattern to km.playPattern,
+            en.stopPattern to km.stopPattern,
+            en.leftThumbLabel to km.leftThumbLabel,
+            en.rightThumbLabel to km.rightThumbLabel,
+            en.slowTempoLabel to km.slowTempoLabel,
+            en.normalTempoLabel to km.normalTempoLabel,
+            en.accuracyLabel to km.accuracyLabel,
+            en.trackCompleteLabel to km.trackCompleteLabel
+        )
+
+        allNewPairs.forEach { (enValue, kmValue) ->
+            assertTrue("Expected non-blank English localization string", enValue.isNotBlank())
+            assertTrue("Expected non-blank Khmer localization string", kmValue.isNotBlank())
+        }
+    }
 }

@@ -23,11 +23,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.surdoplay.app.data.model.AppTab
+import com.surdoplay.app.data.model.LessonProgressMath
 import com.surdoplay.app.data.model.ScanProgressState
 import com.surdoplay.app.ui.components.ScanningProgressSheet
-import com.surdoplay.app.ui.screens.FingerGuideScreen
 import com.surdoplay.app.ui.screens.HomeScreen
-import com.surdoplay.app.ui.screens.LessonsRoadmapScreen
+import com.surdoplay.app.ui.screens.LessonPracticeScreen
+import com.surdoplay.app.ui.screens.LessonTrackScreen
+import com.surdoplay.app.ui.screens.LessonsHubScreen
 import com.surdoplay.app.ui.screens.PlayScreen
 import com.surdoplay.app.ui.screens.SettingsScreen
 import com.surdoplay.app.ui.screens.SongLibraryScreen
@@ -64,13 +66,15 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
                 state.route != SurdoRoute.MainTab(AppTab.HOME)
             )
     ) {
+        val currentRoute = state.route
         when {
             state.scanProgressState is ScanProgressState.Scanning -> viewModel.cancelActiveScan()
             state.scanProgressState is ScanProgressState.Error -> viewModel.dismissScanError()
             state.isSettingsOpen -> viewModel.closeSettings()
             state.activePlaySheet != PlaySheet.NONE -> viewModel.cancelPlaySheet()
-            state.route is SurdoRoute.FingerGuide -> viewModel.closeFingerGuide()
-            state.route is SurdoRoute.UploadScan -> viewModel.closeUploadScan()
+            currentRoute is SurdoRoute.LessonPractice -> viewModel.closeLessonPractice(currentRoute.trackId)
+            currentRoute is SurdoRoute.LessonTrack -> viewModel.closeLessonTrack()
+            currentRoute is SurdoRoute.UploadScan -> viewModel.closeUploadScan()
             else -> viewModel.selectTab(AppTab.HOME)
         }
     }
@@ -120,11 +124,12 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
                                 onDoneSheet = viewModel::dismissPlaySheetKeepChanges
                             )
 
-                            AppTab.LESSONS -> LessonsRoadmapScreen(
+                            AppTab.LESSONS -> LessonsHubScreen(
                                 lessons = state.lessons,
                                 progress = state.lessonProgress,
+                                language = state.settings.language,
                                 onSelectTab = viewModel::selectTab,
-                                onOpenStep = viewModel::openLessonStep
+                                onOpenTrack = viewModel::openLessonTrack
                             )
 
                             AppTab.LIBRARY -> SongLibraryScreen(
@@ -141,23 +146,49 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
 
                     is SurdoRoute.Settings -> Unit
 
-                    is SurdoRoute.FingerGuide -> FingerGuideScreen(
-                        lessons = state.lessons,
-                        roadmapStepId = route.roadmapStepId,
-                        lessonProgress = state.lessonProgress,
-                        pressedMidiNotesProvider = { viewModel.pressedMidiNotesState.value },
-                        showHandOverlay = state.settings.showHandOverlay,
-                        useDoReMiLabels = state.settings.doReMiLabels,
-                        onToggleHandOverlay = {
-                            viewModel.updateSettings { it.copy(showHandOverlay = !it.showHandOverlay) }
-                        },
-                        onNoteOn = viewModel::onKeyPressed,
-                        onNoteOff = viewModel::onKeyReleased,
-                        onStopAllAudio = viewModel::stopAllAudioAndRhythm,
-                        onExerciseCompleted = viewModel::recordExerciseCompleted,
-                        onOpenNextRoadmapStep = viewModel::openLessonStep,
-                        onBack = viewModel::closeFingerGuide
-                    )
+                    is SurdoRoute.LessonTrack -> {
+                        val track = state.lessons.findTrack(route.trackId)
+                            ?: state.lessons.tracks.firstOrNull()
+                        if (track != null) {
+                            LessonTrackScreen(
+                                track = track,
+                                progress = state.lessonProgress,
+                                language = state.settings.language,
+                                onOpenLesson = { lessonId ->
+                                    viewModel.openLessonPractice(track.id, lessonId)
+                                },
+                                onBack = viewModel::closeLessonTrack
+                            )
+                        }
+                    }
+
+                    is SurdoRoute.LessonPractice -> {
+                        val track = state.lessons.findTrack(route.trackId)
+                            ?: state.lessons.tracks.firstOrNull()
+                        val lesson = state.lessons.findLesson(route.trackId, route.lessonId)
+                            ?: track?.lessons?.firstOrNull()
+                        if (track != null && lesson != null) {
+                            val nextLesson = LessonProgressMath.nextLessonAfter(track, lesson.id)
+                            LessonPracticeScreen(
+                                track = track,
+                                lesson = lesson,
+                                nextLesson = nextLesson,
+                                lessonProgress = state.lessonProgress,
+                                language = state.settings.language,
+                                keyboardSize = state.settings.keyboardSize,
+                                useDoReMiLabels = state.settings.doReMiLabels,
+                                pressedMidiNotesProvider = { viewModel.pressedMidiNotesState.value },
+                                onNoteOn = viewModel::onKeyPressed,
+                                onNoteOff = viewModel::onKeyReleased,
+                                onStopAllAudio = viewModel::stopAllAudioAndRhythm,
+                                onRoundPassed = viewModel::recordLessonRoundPassed,
+                                onOpenNextLesson = { nextId ->
+                                    viewModel.openLessonPractice(track.id, nextId)
+                                },
+                                onBack = { viewModel.closeLessonPractice(track.id) }
+                            )
+                        }
+                    }
 
                     is SurdoRoute.UploadScan -> UploadScanScreen(
                         song = state.activeScanSong,

@@ -55,12 +55,14 @@ class ContentOtaRepository(
                 val manifest = json.decodeFromString<ContentManifest>(otaManifestFile.readText())
                 val lessons = json.decodeFromString<LessonsBundle>(otaLessonsFile.readText())
                 val songs = json.decodeFromString<SongsBundle>(otaSongsFile.readText())
-                return@withContext LoadedContent(
-                    manifest = manifest,
-                    lessons = lessons,
-                    songs = songs,
-                    sourceLabel = "GitHub OTA Cache"
-                )
+                if (lessons.version >= 3 && lessons.tracks.isNotEmpty()) {
+                    return@withContext LoadedContent(
+                        manifest = manifest,
+                        lessons = lessons,
+                        songs = songs,
+                        sourceLabel = "GitHub OTA Cache"
+                    )
+                }
             }
         }
 
@@ -97,6 +99,9 @@ class ContentOtaRepository(
 
         // Validate JSON before touching cached files (atomic safety)
         val parsedLessons = json.decodeFromString<LessonsBundle>(lessonsRaw)
+        if (parsedLessons.version < 3 || parsedLessons.tracks.isEmpty()) {
+            throw IOException("Remote lessons curriculum is incompatible (version ${parsedLessons.version})")
+        }
         val parsedSongs = json.decodeFromString<SongsBundle>(songsRaw)
 
         writeAtomically(File(otaDir, "manifest.json"), manifestRaw)
@@ -117,7 +122,7 @@ class ContentOtaRepository(
         OtaSyncResult(
             updated = true,
             content = updatedContent,
-            message = "$verb (${parsedSongs.songs.size} songs, ${parsedLessons.fingerGuideSteps.size} guides)"
+            message = "$verb (${parsedSongs.songs.size} songs, ${parsedLessons.totalLessonCount()} lessons)"
         )
     }
 

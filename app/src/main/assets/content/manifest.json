@@ -1,7 +1,7 @@
 {
-  "contentVersion": 2,
-  "updatedAt": "2026-12-16T14:00:00Z",
-  "releaseNotes": "Stage 2: All 4 interactive lesson steps unlocked with core chord finger guides (C, G, Am, F, Dm).",
+  "contentVersion": 3,
+  "updatedAt": "2026-12-16T16:00:00Z",
+  "releaseNotes": "v1.5.0: Phone-ergonomic Lessons Hub with 4 tracks (1-Finger Melody, 2-Thumb Phone Play, Easy Pop Chords, Full Song Practice) and 32 bilingual lessons.",
   "lessonsFile": "lessons.json",
   "songsFile": "songs.json"
 }

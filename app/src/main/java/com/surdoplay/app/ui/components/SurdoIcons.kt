@@ -648,4 +648,67 @@ object SurdoIcons {
             }
         }
     }
+
+    val ChevronRight: ImageVector by lazy {
+        icon("ChevronRight") {
+            path(fill = SolidColor(Color.White)) {
+                moveTo(8.59f, 16.59f)
+                lineTo(13.17f, 12f)
+                lineTo(8.59f, 7.41f)
+                lineTo(10f, 6f)
+                lineTo(16f, 12f)
+                lineTo(10f, 18f)
+                close()
+            }
+        }
+    }
+
+    val SplitHands: ImageVector by lazy {
+        icon("SplitHands") {
+            path(fill = SolidColor(Color.White), pathFillType = PathFillType.EvenOdd) {
+                // Center vertical split divider (Left Bass | Right Melody)
+                moveTo(11.25f, 4f)
+                horizontalLineTo(12.75f)
+                verticalLineTo(20f)
+                horizontalLineTo(11.25f)
+                close()
+                // Left thumb zone rounded pad (x: 2..9.5, y: 6..18, r: 2)
+                moveTo(4f, 6f)
+                horizontalLineTo(7.5f)
+                curveTo(8.6f, 6f, 9.5f, 6.9f, 9.5f, 8f)
+                verticalLineTo(16f)
+                curveTo(9.5f, 17.1f, 8.6f, 18f, 7.5f, 18f)
+                horizontalLineTo(4f)
+                curveTo(2.9f, 18f, 2f, 17.1f, 2f, 16f)
+                verticalLineTo(8f)
+                curveTo(2f, 6.9f, 2.9f, 6f, 4f, 6f)
+                close()
+                // Left thumb touchpoint circle cutout (cx: 5.75, cy: 12, r: 1.9)
+                moveTo(5.75f, 10.1f)
+                curveTo(6.8f, 10.1f, 7.65f, 10.95f, 7.65f, 12f)
+                curveTo(7.65f, 13.05f, 6.8f, 13.9f, 5.75f, 13.9f)
+                curveTo(4.7f, 13.9f, 3.85f, 13.05f, 3.85f, 12f)
+                curveTo(3.85f, 10.95f, 4.7f, 10.1f, 5.75f, 10.1f)
+                close()
+                // Right thumb zone rounded pad (x: 14.5..22, y: 6..18, r: 2)
+                moveTo(16.5f, 6f)
+                horizontalLineTo(20f)
+                curveTo(21.1f, 6f, 22f, 6.9f, 22f, 8f)
+                verticalLineTo(16f)
+                curveTo(22f, 17.1f, 21.1f, 18f, 20f, 18f)
+                horizontalLineTo(16.5f)
+                curveTo(15.4f, 18f, 14.5f, 17.1f, 14.5f, 16f)
+                verticalLineTo(8f)
+                curveTo(14.5f, 6.9f, 15.4f, 6f, 16.5f, 6f)
+                close()
+                // Right thumb touchpoint circle cutout (cx: 18.25, cy: 12, r: 1.9)
+                moveTo(18.25f, 10.1f)
+                curveTo(19.3f, 10.1f, 20.15f, 10.95f, 20.15f, 12f)
+                curveTo(20.15f, 13.05f, 19.3f, 13.9f, 18.25f, 13.9f)
+                curveTo(17.2f, 13.9f, 16.35f, 13.05f, 16.35f, 12f)
+                curveTo(16.35f, 10.95f, 17.2f, 10.1f, 18.25f, 10.1f)
+                close()
+            }
+        }
+    }
 }

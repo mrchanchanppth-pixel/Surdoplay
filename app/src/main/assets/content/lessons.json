@@ -1,382 +1,4171 @@
 {
-  "version": 2,
-  "streakDays": 1,
-  "currentStepIndex": 0,
-  "completionPercent": 0,
-  "roadmapSteps": [
+  "version": 3,
+  "tracks": [
     {
-      "id": "step_keys",
-      "number": 1,
-      "title": "1. Keys",
-      "iconType": "KEYS",
-      "status": "CURRENT",
-      "description": "Locate C, D, E, F, G, A, B and black-key groups across the keyboard.",
-      "exercises": [
+      "id": "track_melody",
+      "order": 1,
+      "mode": "ONE_FINGER_MELODY",
+      "iconType": "MELODY",
+      "titleEn": "1-Finger Melody",
+      "titleKm": "លេងមេឡូឌីម្រាមដៃ ១",
+      "subtitleEn": "Spot keyboard landmarks and play clean melodies with one finger.",
+      "subtitleKm": "ស្គាល់ទីតាំងគ្រាប់ព្យាណូ និងលេងមេឡូឌីងាយៗដោយម្រាមដៃ ១។",
+      "lessons": [
         {
-          "id": "keys_1_c",
-          "stepNumber": 1,
-          "title": "Find Middle C",
-          "subtitle": "Step 1 • White Key Landmark",
-          "handLabel": "Right Hand • Finger 1 (Thumb)",
-          "instruction": "Press Middle C (left of the two black keys)",
-          "notes": [
-            { "midi": 60, "finger": 1 }
+          "id": "melody_1_black2",
+          "number": 1,
+          "titleEn": "Black-Key Groups of 2",
+          "titleKm": "ក្រុមគ្រាប់ខ្មៅ ២",
+          "subtitleEn": "Spot the 2-black-key pair (C#4 & D#4)",
+          "subtitleKm": "ស្គាល់គូគ្រាប់ខ្មៅ ២ (C#4 និង D#4)",
+          "instructionEn": "Tap the pair of black keys marked 2 to anchor your eyes on the keyboard.",
+          "instructionKm": "ចុចលើក្រុមគ្រាប់ខ្មៅ ២ ដែលមានសញ្ញា 2 ដើម្បីចាំទីតាំងលើព្យាណូ។",
+          "bpm": 68,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 60,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                61
+              ],
+              "badges": {
+                "61": "2"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Tap C#4 (left key of the group of 2)",
+              "promptKm": "ចុច C#4 (គ្រាប់ឆ្វេងនៃក្រុមខ្មៅ ២)"
+            },
+            {
+              "midiNotes": [
+                63
+              ],
+              "badges": {
+                "63": "2"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Tap D#4 (right key of the group of 2)",
+              "promptKm": "ចុច D#4 (គ្រាប់ស្តាំនៃក្រុមខ្មៅ ២)"
+            },
+            {
+              "midiNotes": [
+                61
+              ],
+              "badges": {
+                "61": "2"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Back to C#4",
+              "promptKm": "ត្រឡប់មក C#4"
+            },
+            {
+              "midiNotes": [
+                63
+              ],
+              "badges": {
+                "63": "2"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Up to D#4",
+              "promptKm": "ឡើងទៅ D#4"
+            },
+            {
+              "midiNotes": [
+                63
+              ],
+              "badges": {
+                "63": "2"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Tap D#4 once more",
+              "promptKm": "ចុច D#4 ម្តងទៀត"
+            },
+            {
+              "midiNotes": [
+                61
+              ],
+              "badges": {
+                "61": "2"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Finish cleanly on C#4",
+              "promptKm": "បញ្ចប់ដោយចុច C#4"
+            }
           ]
         },
         {
-          "id": "keys_2_de",
-          "stepNumber": 2,
-          "title": "D & E Neighbors",
-          "subtitle": "Step 1 • White Key Pair",
-          "handLabel": "Right Hand • Fingers 2, 3",
-          "instruction": "Press D4 and E4 together beside Middle C",
-          "notes": [
-            { "midi": 62, "finger": 2 },
-            { "midi": 64, "finger": 3 }
+          "id": "melody_2_black3",
+          "number": 2,
+          "titleEn": "Black-Key Groups of 3",
+          "titleKm": "ក្រុមគ្រាប់ខ្មៅ ៣",
+          "subtitleEn": "Spot the 3-black-key island (F#4, G#4, A#4)",
+          "subtitleKm": "ស្គាល់ក្រុមគ្រាប់ខ្មៅ ៣ (F#4, G#4, A#4)",
+          "instructionEn": "Walk across the three black keys marked 3 with a single finger.",
+          "instructionKm": "ចុចតាមក្រុមគ្រាប់ខ្មៅ ៣ ដែលមានសញ្ញា 3 ដោយម្រាមដៃ ១។",
+          "bpm": 68,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 60,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                66
+              ],
+              "badges": {
+                "66": "3"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Tap F#4 (first key of the group of 3)",
+              "promptKm": "ចុច F#4 (គ្រាប់ទី ១ នៃក្រុមខ្មៅ ៣)"
+            },
+            {
+              "midiNotes": [
+                68
+              ],
+              "badges": {
+                "68": "3"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Tap G#4 (middle key of the group of 3)",
+              "promptKm": "ចុច G#4 (គ្រាប់កណ្តាលនៃក្រុមខ្មៅ ៣)"
+            },
+            {
+              "midiNotes": [
+                70
+              ],
+              "badges": {
+                "70": "3"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Tap A#4 (top key of the group of 3)",
+              "promptKm": "ចុច A#4 (គ្រាប់ទី ៣ នៃក្រុមខ្មៅ ៣)"
+            },
+            {
+              "midiNotes": [
+                68
+              ],
+              "badges": {
+                "68": "3"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Step down to G#4",
+              "promptKm": "ចុះមក G#4"
+            },
+            {
+              "midiNotes": [
+                66
+              ],
+              "badges": {
+                "66": "3"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Step down to F#4",
+              "promptKm": "ចុះមក F#4"
+            },
+            {
+              "midiNotes": [
+                70
+              ],
+              "badges": {
+                "70": "3"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Jump cleanly up to A#4",
+              "promptKm": "លោតឡើងទៅ A#4"
+            }
           ]
         },
         {
-          "id": "keys_3_fg",
-          "stepNumber": 3,
-          "title": "F & G Landmarks",
-          "subtitle": "Step 1 • Left of 3 Black Keys",
-          "handLabel": "Right Hand • Fingers 4, 5",
-          "instruction": "Press F4 and G4 together",
-          "notes": [
-            { "midi": 65, "finger": 4 },
-            { "midi": 67, "finger": 5 }
+          "id": "melody_3_cf_landmarks",
+          "number": 3,
+          "titleEn": "Finding C & F Landmarks",
+          "titleKm": "រកទីតាំងគ្រាប់ C និង F",
+          "subtitleEn": "C sits left of 2 black keys; F sits left of 3",
+          "subtitleKm": "C នៅឆ្វេងក្រុមខ្មៅ ២ និង F នៅឆ្វេងក្រុមខ្មៅ ៣",
+          "instructionEn": "Use the black-key groups to jump straight to Middle C (C4) and F4.",
+          "instructionKm": "ប្រើក្រុមគ្រាប់ខ្មៅជាចំណុចសម្គាល់ ដើម្បីចុចចំ C4 និង F4។",
+          "bpm": 70,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 60,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {
+                "60": "C"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Find C4 (just left of the 2 black keys)",
+              "promptKm": "រក C4 (នៅខាងឆ្វេងក្រុមខ្មៅ ២)"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {
+                "65": "F"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Find F4 (just left of the 3 black keys)",
+              "promptKm": "រក F4 (នៅខាងឆ្វេងក្រុមខ្មៅ ៣)"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {
+                "60": "C"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Back to C4",
+              "promptKm": "ត្រឡប់មក C4"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {
+                "65": "F"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Jump to F4",
+              "promptKm": "លោតទៅ F4"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {
+                "60": "C"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Tap C4",
+              "promptKm": "ចុច C4"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {
+                "60": "C"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Repeat C4 steadily",
+              "promptKm": "ចុច C4 ម្តងទៀត"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {
+                "65": "F"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Tap F4",
+              "promptKm": "ចុច F4"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {
+                "60": "C"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Resolve home on C4",
+              "promptKm": "ត្រឡប់បញ្ចប់លើ C4"
+            }
           ]
         },
         {
-          "id": "keys_4_sharps",
-          "stepNumber": 4,
-          "title": "Two Black Keys",
-          "subtitle": "Step 1 • C# & D# Group",
-          "handLabel": "Right Hand • Fingers 2, 3",
-          "instruction": "Press the two black keys (C#4 & D#4) together",
-          "notes": [
-            { "midi": 61, "finger": 2 },
-            { "midi": 63, "finger": 3 }
+          "id": "melody_4_cde_drill",
+          "number": 4,
+          "titleEn": "C-D-E 3-Note Drill",
+          "titleKm": "ហាត់ចុចណោត ៣ គឺ C-D-E",
+          "subtitleEn": "Smooth up-and-down steps across C4, D4, and E4",
+          "subtitleKm": "ចុចឡើងចុះរលូនលើ C4, D4 និង E4",
+          "instructionEn": "Step smoothly up C4-D4-E4 and walk back down D4-C4 with one finger.",
+          "instructionKm": "ចុចឡើង C4-D4-E4 ហើយត្រឡប់ចុះ D4-C4 តាមចង្វាក់ស្មើ។",
+          "bpm": 72,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 60,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Start on C4",
+              "promptKm": "ចាប់ផ្តើមពី C4"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Step up to D4",
+              "promptKm": "ឡើងទៅ D4"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Step up to E4",
+              "promptKm": "ឡើងទៅ E4"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Step down to D4",
+              "promptKm": "ចុះមក D4"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Return to C4",
+              "promptKm": "ត្រឡប់មក C4"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Up to D4",
+              "promptKm": "ឡើងទៅ D4"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Peak on E4",
+              "promptKm": "ឡើងដល់ E4"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Land cleanly on C4",
+              "promptKm": "បញ្ចប់លើ C4"
+            }
           ]
         },
         {
-          "id": "keys_5_ab",
-          "stepNumber": 5,
-          "title": "A & B High Anchor",
-          "subtitle": "Step 1 • Completing the Octave",
-          "handLabel": "Right Hand • Fingers 3, 4",
-          "instruction": "Press A4 and B4 together to finish Step 1",
-          "notes": [
-            { "midi": 69, "finger": 3 },
-            { "midi": 71, "finger": 4 }
+          "id": "melody_5_cdefg_scale",
+          "number": 5,
+          "titleEn": "C-D-E-F-G 5-Note Scale",
+          "titleKm": "លំដាប់ ៥ ណោត C-D-E-F-G",
+          "subtitleEn": "Climb from C4 to G4 and glide back down",
+          "subtitleKm": "ឡើងពី C4 ដល់ G4 រួចចុះមកវិញ",
+          "instructionEn": "Play all five white keys from C4 up to G4, then descend cleanly to C4.",
+          "instructionKm": "ចុចគ្រាប់សទាំង ៥ ពី C4 ដល់ G4 ហើយចុះមក C4 វិញ។",
+          "bpm": 74,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 60,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Play C4",
+              "promptKm": "ចុច C4"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Step up to D4",
+              "promptKm": "ឡើងទៅ D4"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Step up to E4",
+              "promptKm": "ឡើងទៅ E4"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Step up to F4",
+              "promptKm": "ឡើងទៅ F4"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Reach the top at G4",
+              "promptKm": "ឡើងដល់កំពូល G4"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Walk down to F4",
+              "promptKm": "ចុះមក F4"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Walk down to E4",
+              "promptKm": "ចុះមក E4"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Walk down to D4",
+              "promptKm": "ចុះមក D4"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Finish home on C4",
+              "promptKm": "បញ្ចប់លើ C4"
+            }
+          ]
+        },
+        {
+          "id": "melody_6_full_octave",
+          "number": 6,
+          "titleEn": "Full Octave A & B",
+          "titleKm": "ពេញមួយអុកតាវ A និង B",
+          "subtitleEn": "Complete the C4 to C5 octave with A4 and B4",
+          "subtitleKm": "បំពេញអុកតាវពី C4 ដល់ C5 ជាមួយ A4 និង B4",
+          "instructionEn": "Climb every white key from C4 through A4 and B4 all the way to High C5.",
+          "instructionKm": "ចុចឡើងតាមគ្រាប់សពី C4 ឆ្លងកាត់ A4 និង B4 រហូតដល់ C5។",
+          "bpm": 76,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 60,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Start on Middle C (C4)",
+              "promptKm": "ចាប់ផ្តើមពី C4"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Step to D4",
+              "promptKm": "ចុច D4"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Step to E4",
+              "promptKm": "ចុច E4"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Step to F4",
+              "promptKm": "ចុច F4"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Step to G4",
+              "promptKm": "ចុច G4"
+            },
+            {
+              "midiNotes": [
+                69
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "New note: A4",
+              "promptKm": "ណោតថ្មី៖ A4"
+            },
+            {
+              "midiNotes": [
+                71
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "New note: B4",
+              "promptKm": "ណោតថ្មី៖ B4"
+            },
+            {
+              "midiNotes": [
+                72
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Arrive at High C (C5)!",
+              "promptKm": "ដល់កំពូល C5!"
+            }
+          ]
+        },
+        {
+          "id": "melody_7_steady_beat",
+          "number": 7,
+          "titleEn": "Steady Beat Rhythm",
+          "titleKm": "ហាត់រក្សាចង្វាក់ស្មើ 4/4",
+          "subtitleEn": "Feel 1-beat and 2-beat timing on C4-E4-G4-E4",
+          "subtitleKm": "ហាត់ចង្វាក់ ១ ជំហាន និង ២ ជំហាន លើ C4-E4-G4-E4",
+          "instructionEn": "Play the 4/4 pulse pattern on C4, E4, and G4 — hold the 2-beat notes steadily.",
+          "instructionKm": "លេងតាមចង្វាក់ 4/4 លើ C4, E4 និង G4 ហើយរក្សាណោត ២ ចង្វាក់ឱ្យស្មើ។",
+          "bpm": 80,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 60,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Beat 1: C4 (1 beat)",
+              "promptKm": "ចង្វាក់ទី ១៖ C4 (១ ចង្វាក់)"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Beat 2: E4 (1 beat)",
+              "promptKm": "ចង្វាក់ទី ២៖ E4 (១ ចង្វាក់)"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Beats 3–4: Hold G4 (2 beats)",
+              "promptKm": "ចង្វាក់ ៣–៤៖ កាន់ G4 (២ ចង្វាក់)"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Beat 1: E4 (1 beat)",
+              "promptKm": "ចង្វាក់ទី ១៖ E4 (១ ចង្វាក់)"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Beat 2: C4 (1 beat)",
+              "promptKm": "ចង្វាក់ទី ២៖ C4 (១ ចង្វាក់)"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Beat 3: G4 (1 beat)",
+              "promptKm": "ចង្វាក់ទី ៣៖ G4 (១ ចង្វាក់)"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Beat 4: E4 (1 beat)",
+              "promptKm": "ចង្វាក់ទី ៤៖ E4 (១ ចង្វាក់)"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Finish: Hold C4 (2 beats)",
+              "promptKm": "បញ្ចប់៖ កាន់ C4 (២ ចង្វាក់)"
+            }
+          ]
+        },
+        {
+          "id": "melody_8_twinkle_star",
+          "number": 8,
+          "titleEn": "Twinkle Star 1-Finger Melody",
+          "titleKm": "បទ Twinkle Star ម្រាមដៃ ១",
+          "subtitleEn": "Play a complete familiar melody from C4 to A4",
+          "subtitleKm": "លេងមេឡូឌីបទពេញមួយឃ្លាពី C4 ដល់ A4",
+          "instructionEn": "Play Twinkle Twinkle Little Star smoothly with one finger at a steady beat.",
+          "instructionKm": "លេងបទ Twinkle Star ដោយម្រាមដៃ ១ តាមចង្វាក់ស្មើពីដើមដល់ចប់។",
+          "bpm": 84,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 60,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Twin- (C4)",
+              "promptKm": "C4"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "-kle (C4)",
+              "promptKm": "C4"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "twin- (G4)",
+              "promptKm": "G4"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "-kle (G4)",
+              "promptKm": "G4"
+            },
+            {
+              "midiNotes": [
+                69
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "lit- (A4)",
+              "promptKm": "A4"
+            },
+            {
+              "midiNotes": [
+                69
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "-tle (A4)",
+              "promptKm": "A4"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "star (G4 — hold 2 beats)",
+              "promptKm": "G4 (២ ចង្វាក់)"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "How (F4)",
+              "promptKm": "F4"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "I (F4)",
+              "promptKm": "F4"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "won- (E4)",
+              "promptKm": "E4"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "-der (E4)",
+              "promptKm": "E4"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "what (D4)",
+              "promptKm": "D4"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "you (D4)",
+              "promptKm": "D4"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "are (C4 — hold 2 beats)",
+              "promptKm": "C4 (២ ចង្វាក់)"
+            }
           ]
         }
       ]
     },
     {
-      "id": "step_fingers",
-      "number": 2,
-      "title": "2. Fingers 1-5",
-      "iconType": "FINGERS",
-      "status": "UNLOCKED",
-      "description": "Build balanced right-hand posture across fingers 1, 2, 3, 4, and 5.",
-      "exercises": [
+      "id": "track_two_thumb",
+      "order": 2,
+      "mode": "TWO_THUMB_SPLIT",
+      "iconType": "TWO_THUMB",
+      "titleEn": "2-Thumb Phone Play",
+      "titleKm": "លេងមេដៃ ២ លើទូរស័ព្ទ",
+      "subtitleEn": "Left thumb plays bass while right thumb plays melody on 25 & 49 keys.",
+      "subtitleKm": "មេដៃឆ្វេងលេងបាស មេដៃស្តាំលេងមេឡូឌី ងាយស្រួលលើទូរស័ព្ទ។",
+      "lessons": [
         {
-          "id": "fingers_1_thumb",
-          "stepNumber": 1,
-          "title": "Thumb Anchor (1)",
-          "subtitle": "Step 2 • Five-Finger Posture",
-          "handLabel": "Right Hand • Finger 1",
-          "instruction": "Rest your right thumb lightly on Middle C",
-          "notes": [
-            { "midi": 60, "finger": 1 }
+          "id": "thumb_1_left_bass",
+          "number": 1,
+          "titleEn": "Left Thumb Bass Anchor",
+          "titleKm": "មេដៃឆ្វេងលេងគ្រាប់បាស",
+          "subtitleEn": "Build steady bass notes on C3, G3, A3, and F3",
+          "subtitleKm": "ចុចបាសស្មើលើ C3, G3, A3 និង F3",
+          "instructionEn": "Use your left thumb (L) on the bass half of the keyboard.",
+          "instructionKm": "ប្រើមេដៃឆ្វេង (L) ចុចគ្រាប់បាសនៅផ្នែកខាងឆ្វេងនៃក្តារព្យាណូ។",
+          "bpm": 72,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                48
+              ],
+              "badges": {
+                "48": "L"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Left thumb (L): C3",
+              "promptKm": "មេដៃឆ្វេង (L)៖ C3"
+            },
+            {
+              "midiNotes": [
+                55
+              ],
+              "badges": {
+                "55": "L"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Left thumb (L): G3",
+              "promptKm": "មេដៃឆ្វេង (L)៖ G3"
+            },
+            {
+              "midiNotes": [
+                57
+              ],
+              "badges": {
+                "57": "L"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Left thumb (L): A3",
+              "promptKm": "មេដៃឆ្វេង (L)៖ A3"
+            },
+            {
+              "midiNotes": [
+                53
+              ],
+              "badges": {
+                "53": "L"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Left thumb (L): F3",
+              "promptKm": "មេដៃឆ្វេង (L)៖ F3"
+            },
+            {
+              "midiNotes": [
+                48
+              ],
+              "badges": {
+                "48": "L"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Left thumb (L): C3",
+              "promptKm": "មេដៃឆ្វេង (L)៖ C3"
+            },
+            {
+              "midiNotes": [
+                55
+              ],
+              "badges": {
+                "55": "L"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Left thumb (L): G3",
+              "promptKm": "មេដៃឆ្វេង (L)៖ G3"
+            },
+            {
+              "midiNotes": [
+                53
+              ],
+              "badges": {
+                "53": "L"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Left thumb (L): F3",
+              "promptKm": "មេដៃឆ្វេង (L)៖ F3"
+            },
+            {
+              "midiNotes": [
+                48
+              ],
+              "badges": {
+                "48": "L"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Left thumb (L): C3",
+              "promptKm": "មេដៃឆ្វេង (L)៖ C3"
+            }
           ]
         },
         {
-          "id": "fingers_2_123",
-          "stepNumber": 2,
-          "title": "Fingers 1, 2, 3",
-          "subtitle": "Step 2 • C, D, E Cluster",
-          "handLabel": "Right Hand • Fingers 1, 2, 3",
-          "instruction": "Press C4, D4, and E4 together with fingers 1, 2, 3",
-          "notes": [
-            { "midi": 60, "finger": 1 },
-            { "midi": 62, "finger": 2 },
-            { "midi": 64, "finger": 3 }
+          "id": "thumb_2_right_melody",
+          "number": 2,
+          "titleEn": "Right Thumb Melody",
+          "titleKm": "មេដៃស្តាំលេងមេឡូឌី",
+          "subtitleEn": "Play crisp melody notes on E4, D4, C4, and G4",
+          "subtitleKm": "ចុចមេឡូឌីច្បាស់ៗលើ E4, D4, C4 និង G4",
+          "instructionEn": "Use your right thumb (R) on the upper half above the split line.",
+          "instructionKm": "ប្រើមេដៃស្តាំ (R) ចុចមេឡូឌីនៅផ្នែកខាងស្តាំនៃបន្ទាត់បែងចែក។",
+          "bpm": 72,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): E4",
+              "promptKm": "មេដៃស្តាំ (R)៖ E4"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {
+                "62": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): D4",
+              "promptKm": "មេដៃស្តាំ (R)៖ D4"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {
+                "60": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): C4",
+              "promptKm": "មេដៃស្តាំ (R)៖ C4"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): G4",
+              "promptKm": "មេដៃស្តាំ (R)៖ G4"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): E4",
+              "promptKm": "មេដៃស្តាំ (R)៖ E4"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {
+                "62": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): D4",
+              "promptKm": "មេដៃស្តាំ (R)៖ D4"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): E4",
+              "promptKm": "មេដៃស្តាំ (R)៖ E4"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {
+                "60": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Right thumb (R): C4",
+              "promptKm": "មេដៃស្តាំ (R)៖ C4"
+            }
           ]
         },
         {
-          "id": "fingers_3_345",
-          "stepNumber": 3,
-          "title": "Fingers 3, 4, 5",
-          "subtitle": "Step 2 • E, F, G Strength",
-          "handLabel": "Right Hand • Fingers 3, 4, 5",
-          "instruction": "Press E4, F4, and G4 together with fingers 3, 4, 5",
-          "notes": [
-            { "midi": 64, "finger": 3 },
-            { "midi": 65, "finger": 4 },
-            { "midi": 67, "finger": 5 }
+          "id": "thumb_3_alternating_lr",
+          "number": 3,
+          "titleEn": "Alternating L then R",
+          "titleKm": "ចុចឆ្លាស់គ្នា ឆ្វេង ហើយ ស្តាំ",
+          "subtitleEn": "Pass the groove cleanly between left and right thumbs",
+          "subtitleKm": "ឆ្លាស់ចង្វាក់រវាងមេដៃឆ្វេង និងមេដៃស្តាំ",
+          "instructionEn": "Tap your left thumb (L) bass note first, then answer with your right thumb (R).",
+          "instructionKm": "ចុចមេដៃឆ្វេង (L) មុន ហើយឆ្លើយតបដោយមេដៃស្តាំ (R)។",
+          "bpm": 74,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                48
+              ],
+              "badges": {
+                "48": "L"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Left thumb (L): C3",
+              "promptKm": "មេដៃឆ្វេង (L)៖ C3"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): E4",
+              "promptKm": "មេដៃស្តាំ (R)៖ E4"
+            },
+            {
+              "midiNotes": [
+                55
+              ],
+              "badges": {
+                "55": "L"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Left thumb (L): G3",
+              "promptKm": "មេដៃឆ្វេង (L)៖ G3"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {
+                "62": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): D4",
+              "promptKm": "មេដៃស្តាំ (R)៖ D4"
+            },
+            {
+              "midiNotes": [
+                57
+              ],
+              "badges": {
+                "57": "L"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Left thumb (L): A3",
+              "promptKm": "មេដៃឆ្វេង (L)៖ A3"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {
+                "60": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): C4",
+              "promptKm": "មេដៃស្តាំ (R)៖ C4"
+            },
+            {
+              "midiNotes": [
+                53
+              ],
+              "badges": {
+                "53": "L"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Left thumb (L): F3",
+              "promptKm": "មេដៃឆ្វេង (L)៖ F3"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Right thumb (R): E4",
+              "promptKm": "មេដៃស្តាំ (R)៖ E4"
+            }
           ]
         },
         {
-          "id": "fingers_4_135",
-          "stepNumber": 4,
-          "title": "1-3-5 Triad Shape",
-          "subtitle": "Step 2 • Natural Hand Arch",
-          "handLabel": "Right Hand • Fingers 1, 3, 5",
-          "instruction": "Press C4, E4, and G4 together using fingers 1, 3, 5",
-          "notes": [
-            { "midi": 60, "finger": 1 },
-            { "midi": 64, "finger": 3 },
-            { "midi": 67, "finger": 5 }
+          "id": "thumb_4_together_beat1",
+          "number": 4,
+          "titleEn": "Together on Beat 1",
+          "titleKm": "ចុចព្រមគ្នាលើចង្វាក់ទី ១",
+          "subtitleEn": "Strike L bass and R melody at the exact same moment",
+          "subtitleKm": "ចុចបាស L និងមេឡូឌី R ព្រមគ្នាឱ្យចំពេលតែមួយ",
+          "instructionEn": "Tap both thumbs together on each chord change for a rich piano sound.",
+          "instructionKm": "ចុចមេដៃទាំង ២ ព្រមគ្នានៅរាល់ការប្តូរអ័រគ័រ ដើម្បីឱ្យសំឡេងពេញល្អ។",
+          "bpm": 72,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                48,
+                64
+              ],
+              "badges": {
+                "48": "L",
+                "64": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Together: L C3 + R E4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង C3 + ស្តាំ E4"
+            },
+            {
+              "midiNotes": [
+                55,
+                62
+              ],
+              "badges": {
+                "55": "L",
+                "62": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Together: L G3 + R D4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង G3 + ស្តាំ D4"
+            },
+            {
+              "midiNotes": [
+                57,
+                60
+              ],
+              "badges": {
+                "57": "L",
+                "60": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Together: L A3 + R C4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង A3 + ស្តាំ C4"
+            },
+            {
+              "midiNotes": [
+                53,
+                65
+              ],
+              "badges": {
+                "53": "L",
+                "65": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Together: L F3 + R F4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង F3 + ស្តាំ F4"
+            },
+            {
+              "midiNotes": [
+                55,
+                67
+              ],
+              "badges": {
+                "55": "L",
+                "67": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Together: L G3 + R G4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង G3 + ស្តាំ G4"
+            },
+            {
+              "midiNotes": [
+                48,
+                64
+              ],
+              "badges": {
+                "48": "L",
+                "64": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Together: L C3 + R E4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង C3 + ស្តាំ E4"
+            }
           ]
         },
         {
-          "id": "fingers_5_all5",
-          "stepNumber": 5,
-          "title": "All 5 Fingers (1-5)",
-          "subtitle": "Step 2 • Full C Position",
-          "handLabel": "Right Hand • Fingers 1, 2, 3, 4, 5",
-          "instruction": "Place all 5 fingers on C, D, E, F, G simultaneously",
-          "notes": [
-            { "midi": 60, "finger": 1 },
-            { "midi": 62, "finger": 2 },
-            { "midi": 64, "finger": 3 },
-            { "midi": 65, "finger": 4 },
-            { "midi": 67, "finger": 5 }
+          "id": "thumb_5_cg_groove",
+          "number": 5,
+          "titleEn": "C–G Pop Groove",
+          "titleKm": "ចង្វាក់ប៉ុប C–G ដោយមេដៃ ២",
+          "subtitleEn": "Bouncy 2-thumb C and G groove designed for 25 keys",
+          "subtitleKm": "លេងចង្វាក់ C និង G លើក្តារ ២៥ គ្រាប់",
+          "instructionEn": "Hit L+R together on beat 1, then bounce smoothly on your right thumb.",
+          "instructionKm": "ចុច L+R ព្រមគ្នាលើចង្វាក់ទី ១ រួចបន្តមេឡូឌីដោយមេដៃស្តាំ។",
+          "bpm": 78,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                48,
+                64
+              ],
+              "badges": {
+                "48": "L",
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Together: L C3 + R E4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង C3 + ស្តាំ E4"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): G4",
+              "promptKm": "មេដៃស្តាំ (R)៖ G4"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): E4",
+              "promptKm": "មេដៃស្តាំ (R)៖ E4"
+            },
+            {
+              "midiNotes": [
+                55,
+                62
+              ],
+              "badges": {
+                "55": "L",
+                "62": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Together: L G3 + R D4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង G3 + ស្តាំ D4"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): G4",
+              "promptKm": "មេដៃស្តាំ (R)៖ G4"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {
+                "62": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): D4",
+              "promptKm": "មេដៃស្តាំ (R)៖ D4"
+            },
+            {
+              "midiNotes": [
+                48,
+                64
+              ],
+              "badges": {
+                "48": "L",
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Together: L C3 + R E4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង C3 + ស្តាំ E4"
+            },
+            {
+              "midiNotes": [
+                48,
+                60
+              ],
+              "badges": {
+                "48": "L",
+                "60": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Together: L C3 + R C4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង C3 + ស្តាំ C4"
+            }
+          ]
+        },
+        {
+          "id": "thumb_6_amf_split",
+          "number": 6,
+          "titleEn": "Am–F Emotional Split",
+          "titleKm": "ចង្វាក់មនោសញ្ចេតនា Am–F",
+          "subtitleEn": "Expressive minor-to-major split pattern on 25 keys",
+          "subtitleKm": "ចង្វាក់ស្រទន់ពី Am ទៅ F លើក្តារ ២៥ គ្រាប់",
+          "instructionEn": "Pair warm A3 and F3 bass tones with a gentle right-thumb melody.",
+          "instructionKm": "ផ្សំបាស A3 និង F3 ជាមួយមេឡូឌីស្រទន់នៅខាងស្តាំ។",
+          "bpm": 76,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                57,
+                60
+              ],
+              "badges": {
+                "57": "L",
+                "60": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Together: L A3 + R C4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង A3 + ស្តាំ C4"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): E4",
+              "promptKm": "មេដៃស្តាំ (R)៖ E4"
+            },
+            {
+              "midiNotes": [
+                69
+              ],
+              "badges": {
+                "69": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): A4",
+              "promptKm": "មេដៃស្តាំ (R)៖ A4"
+            },
+            {
+              "midiNotes": [
+                53,
+                65
+              ],
+              "badges": {
+                "53": "L",
+                "65": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Together: L F3 + R F4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង F3 + ស្តាំ F4"
+            },
+            {
+              "midiNotes": [
+                69
+              ],
+              "badges": {
+                "69": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): A4",
+              "promptKm": "មេដៃស្តាំ (R)៖ A4"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {
+                "65": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb (R): F4",
+              "promptKm": "មេដៃស្តាំ (R)៖ F4"
+            },
+            {
+              "midiNotes": [
+                57,
+                64
+              ],
+              "badges": {
+                "57": "L",
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Together: L A3 + R E4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង A3 + ស្តាំ E4"
+            },
+            {
+              "midiNotes": [
+                53,
+                60
+              ],
+              "badges": {
+                "53": "L",
+                "60": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Together: L F3 + R C4",
+              "promptKm": "ចុចព្រមគ្នា៖ ឆ្វេង F3 + ស្តាំ C4"
+            }
+          ]
+        },
+        {
+          "id": "thumb_7_pop_loop",
+          "number": 7,
+          "titleEn": "4-Bar 2-Thumb Pop Loop",
+          "titleKm": "ចង្វាក់ប៉ុប ៤ បារ ដោយមេដៃ ២",
+          "subtitleEn": "Full C → G → Am → F progression with both thumbs",
+          "subtitleKm": "លំដាប់ប៉ុប C → G → Am → F ដោយមេដៃទាំង ២",
+          "instructionEn": "Play C, G, Am, and F continuously with bass on L and melody hook on R.",
+          "instructionKm": "លេងបន្តគ្នា C, G, Am និង F ដោយមេដៃឆ្វេងលេងបាស និងមេដៃស្តាំលេងមេឡូឌី។",
+          "bpm": 82,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                48,
+                64
+              ],
+              "badges": {
+                "48": "L",
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Bar 1 (C): L C3 + R E4",
+              "promptKm": "បារ ១ (C)៖ ឆ្វេង C3 + ស្តាំ E4",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb: G4",
+              "promptKm": "មេដៃស្តាំ៖ G4"
+            },
+            {
+              "midiNotes": [
+                55,
+                62
+              ],
+              "badges": {
+                "55": "L",
+                "62": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Bar 2 (G): L G3 + R D4",
+              "promptKm": "បារ ២ (G)៖ ឆ្វេង G3 + ស្តាំ D4",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb: G4",
+              "promptKm": "មេដៃស្តាំ៖ G4"
+            },
+            {
+              "midiNotes": [
+                57,
+                60
+              ],
+              "badges": {
+                "57": "L",
+                "60": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Bar 3 (Am): L A3 + R C4",
+              "promptKm": "បារ ៣ (Am)៖ ឆ្វេង A3 + ស្តាំ C4",
+              "chordLabel": "Am"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb: E4",
+              "promptKm": "មេដៃស្តាំ៖ E4"
+            },
+            {
+              "midiNotes": [
+                53,
+                65
+              ],
+              "badges": {
+                "53": "L",
+                "65": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Bar 4 (F): L F3 + R F4",
+              "promptKm": "បារ ៤ (F)៖ ឆ្វេង F3 + ស្តាំ F4",
+              "chordLabel": "F"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb: E4",
+              "promptKm": "មេដៃស្តាំ៖ E4"
+            },
+            {
+              "midiNotes": [
+                48,
+                60
+              ],
+              "badges": {
+                "48": "L",
+                "60": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Resolve (C): L C3 + R C4",
+              "promptKm": "បញ្ចប់ (C)៖ ឆ្វេង C3 + ស្តាំ C4",
+              "chordLabel": "C"
+            }
+          ]
+        },
+        {
+          "id": "thumb_8_wide_ballad",
+          "number": 8,
+          "titleEn": "Wide 49-Key Ballad Split",
+          "titleKm": "បាឡាដទូលាយលើក្តារ ៤៩ គ្រាប់",
+          "subtitleEn": "Deep G2/C3 bass paired with soaring C4–C5 melody",
+          "subtitleKm": "បាសជ្រៅ G2/C3 ផ្សំជាមួយមេឡូឌីខ្ពស់ C4–C5",
+          "instructionEn": "Explore wider 49-key spacing from deep G2 bass up to bright C5 melody.",
+          "instructionKm": "ពង្រីកការលេងលើក្តារ ៤៩ គ្រាប់ ពីបាសជ្រៅ G2 ដល់មេឡូឌីខ្ពស់ C5។",
+          "bpm": 76,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 43,
+          "keyboardEndMidi": 76,
+          "recommendedLayout": "49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                48,
+                64
+              ],
+              "badges": {
+                "48": "L",
+                "64": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "C Ballad: L C3 + R E4",
+              "promptKm": "បាឡាដ C៖ ឆ្វេង C3 + ស្តាំ E4",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Lift right thumb to G4",
+              "promptKm": "លើកមេដៃស្តាំទៅ G4"
+            },
+            {
+              "midiNotes": [
+                43,
+                62
+              ],
+              "badges": {
+                "43": "L",
+                "62": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Deep G2 bass + R D4",
+              "promptKm": "បាសជ្រៅ G2 + ស្តាំ D4",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Right thumb: G4",
+              "promptKm": "មេដៃស្តាំ៖ G4"
+            },
+            {
+              "midiNotes": [
+                45,
+                60
+              ],
+              "badges": {
+                "45": "L",
+                "60": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Warm A2 bass + R C4",
+              "promptKm": "បាសកក់ក្ដៅ A2 + ស្តាំ C4",
+              "chordLabel": "Am"
+            },
+            {
+              "midiNotes": [
+                53,
+                65
+              ],
+              "badges": {
+                "53": "L",
+                "65": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Lift on F3 bass + R F4",
+              "promptKm": "ឡើងបាស F3 + ស្តាំ F4",
+              "chordLabel": "F"
+            },
+            {
+              "midiNotes": [
+                43,
+                67
+              ],
+              "badges": {
+                "43": "L",
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Lead home: L G2 + R G4",
+              "promptKm": "ត្រៀមបញ្ចប់៖ ឆ្វេង G2 + ស្តាំ G4",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                48,
+                72
+              ],
+              "badges": {
+                "48": "L",
+                "72": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Soaring finish: L C3 + R C5",
+              "promptKm": "បញ្ចប់យ៉ាងពីរោះ៖ ឆ្វេង C3 + ស្តាំ C5",
+              "chordLabel": "C"
+            }
           ]
         }
       ]
     },
     {
-      "id": "step_chords",
-      "number": 3,
-      "title": "3. Chords",
-      "iconType": "CHORDS",
-      "status": "UNLOCKED",
-      "description": "Master C Major, G Major, A Minor, F Major, and D Minor with finger guides.",
-      "exercises": [
+      "id": "track_pop_chords",
+      "order": 3,
+      "mode": "EASY_POP_CHORDS",
+      "iconType": "POP_CHORDS",
+      "titleEn": "Easy Pop Chords",
+      "titleKm": "អ័រគ័រប៉ុបងាយៗ",
+      "subtitleEn": "Play full rich chords with 1-tap pads and switch cleanly on the beat.",
+      "subtitleKm": "ចុចប៊ូតុងអ័រគ័រងាយៗតែ ១ ដង ហើយប្តូរឱ្យទាន់ចង្វាក់។",
+      "lessons": [
         {
-          "id": "chords_1_cmaj",
-          "stepNumber": 1,
-          "title": "C Major",
-          "subtitle": "Root Position • Major Triad",
-          "handLabel": "Right Hand • Fingers 1, 3, 5",
-          "instruction": "Press highlighted keys together to play C Major",
-          "notes": [
-            { "midi": 60, "finger": 1 },
-            { "midi": 64, "finger": 3 },
-            { "midi": 67, "finger": 5 }
+          "id": "chords_1_cmaj_pad",
+          "number": 1,
+          "titleEn": "C Major 1-Tap Pad",
+          "titleKm": "អ័រគ័រ C Major ចុចតែ ១ ដង",
+          "subtitleEn": "Feel a rich C Major triad right on the beat",
+          "subtitleKm": "ហាត់ចុចអ័រគ័រ C Major ឱ្យត្រូវចង្វាក់",
+          "instructionEn": "Tap the C chord pad (or play C-E-G) steadily on each downbeat.",
+          "instructionKm": "ចុចប៊ូតុងអ័រគ័រ C (ឬចុច C-E-G) ឱ្យស្មើចង្វាក់។",
+          "bpm": 76,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [
+            {
+              "label": "C",
+              "midiNotes": [
+                60,
+                64,
+                67
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Bar 1: Tap C Major pad",
+              "promptKm": "បារ ១៖ ចុចអ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Bar 2: Tap C Major again",
+              "promptKm": "បារ ២៖ ចុចអ័រគ័រ C ម្តងទៀត",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Bar 3: Keep a steady pulse on C",
+              "promptKm": "បារ ៣៖ រក្សាចង្វាក់លើ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Bar 4: Finish cleanly on C Major",
+              "promptKm": "បារ ៤៖ បញ្ចប់លើ C Major",
+              "chordLabel": "C"
+            }
           ]
         },
         {
-          "id": "chords_2_gmaj",
-          "stepNumber": 2,
-          "title": "G Major",
-          "subtitle": "Root Position • Major Triad",
-          "handLabel": "Right Hand • Fingers 1, 3, 5",
-          "instruction": "Press G, B, and D together to play G Major",
-          "notes": [
-            { "midi": 55, "finger": 1 },
-            { "midi": 59, "finger": 3 },
-            { "midi": 62, "finger": 5 }
+          "id": "chords_2_c_g_switch",
+          "number": 2,
+          "titleEn": "C & G Switch",
+          "titleKm": "ប្តូររវាង C និង G",
+          "subtitleEn": "Smooth switching between C Major and G Major",
+          "subtitleKm": "ប្តូរអ័រគ័ររលូនរវាង C Major និង G Major",
+          "instructionEn": "Switch cleanly between C and G without dropping the rhythm.",
+          "instructionKm": "ចុចប្តូររវាង C និង G ឱ្យរលូន និងទៀងចង្វាក់។",
+          "bpm": 80,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [
+            {
+              "label": "C",
+              "midiNotes": [
+                60,
+                64,
+                67
+              ]
+            },
+            {
+              "label": "G",
+              "midiNotes": [
+                55,
+                59,
+                62
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play C Major (C)",
+              "promptKm": "ចុចអ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play C Major (C)",
+              "promptKm": "ចុចអ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                55,
+                59,
+                62
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play G Major (G)",
+              "promptKm": "ចុចអ័រគ័រ G",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                55,
+                59,
+                62
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play G Major (G)",
+              "promptKm": "ចុចអ័រគ័រ G",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play C Major (C)",
+              "promptKm": "ចុចអ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                55,
+                59,
+                62
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play G Major (G)",
+              "promptKm": "ចុចអ័រគ័រ G",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play C Major (C)",
+              "promptKm": "ចុចអ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                55,
+                59,
+                62
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Final turn on G Major",
+              "promptKm": "បញ្ចប់ដោយ G Major",
+              "chordLabel": "G"
+            }
           ]
         },
         {
-          "id": "chords_3_amin",
-          "stepNumber": 3,
-          "title": "A Minor",
-          "subtitle": "Root Position • Minor Triad",
-          "handLabel": "Right Hand • Fingers 1, 3, 5",
-          "instruction": "Press A, C, and E together to play A Minor",
-          "notes": [
-            { "midi": 57, "finger": 1 },
-            { "midi": 60, "finger": 3 },
-            { "midi": 64, "finger": 5 }
+          "id": "chords_3_am_emotion",
+          "number": 3,
+          "titleEn": "A Minor Emotional Chord",
+          "titleKm": "អ័រគ័រ A Minor មនោសញ្ចេតនា",
+          "subtitleEn": "Contrast bright C Major with heartfelt A Minor",
+          "subtitleKm": "ប្តូរពី C Major ភ្លឺ ទៅ A Minor ស្រទន់",
+          "instructionEn": "Feel the emotional shift as you glide between C Major and A Minor.",
+          "instructionKm": "ស្តាប់អារម្មណ៍សំឡេងពេលប្តូររវាង C Major និង A Minor។",
+          "bpm": 78,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [
+            {
+              "label": "C",
+              "midiNotes": [
+                60,
+                64,
+                67
+              ]
+            },
+            {
+              "label": "Am",
+              "midiNotes": [
+                57,
+                60,
+                64
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play C Major (C)",
+              "promptKm": "ចុចអ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play C Major (C)",
+              "promptKm": "ចុចអ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                57,
+                60,
+                64
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play A Minor (Am)",
+              "promptKm": "ចុចអ័រគ័រ Am",
+              "chordLabel": "Am"
+            },
+            {
+              "midiNotes": [
+                57,
+                60,
+                64
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play A Minor (Am)",
+              "promptKm": "ចុចអ័រគ័រ Am",
+              "chordLabel": "Am"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play C Major (C)",
+              "promptKm": "ចុចអ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                57,
+                60,
+                64
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play A Minor (Am)",
+              "promptKm": "ចុចអ័រគ័រ Am",
+              "chordLabel": "Am"
+            },
+            {
+              "midiNotes": [
+                57,
+                60,
+                64
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play A Minor (Am)",
+              "promptKm": "ចុចអ័រគ័រ Am",
+              "chordLabel": "Am"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Resolve warmly back to C",
+              "promptKm": "ត្រឡប់បញ្ចប់លើ C",
+              "chordLabel": "C"
+            }
           ]
         },
         {
-          "id": "chords_4_fmaj",
-          "stepNumber": 4,
-          "title": "F Major",
-          "subtitle": "Root Position • Major Triad",
-          "handLabel": "Right Hand • Fingers 1, 3, 5",
-          "instruction": "Press F, A, and C together to play F Major",
-          "notes": [
-            { "midi": 53, "finger": 1 },
-            { "midi": 57, "finger": 3 },
-            { "midi": 60, "finger": 5 }
+          "id": "chords_4_f_lift",
+          "number": 4,
+          "titleEn": "F Major Warm Lift",
+          "titleKm": "អ័រគ័រ F Major កក់ក្ដៅ",
+          "subtitleEn": "Combine F, C, and G for a classic chorus lift",
+          "subtitleKm": "ផ្សំ F, C និង G ដើម្បីបង្កើតសំឡេងពីរោះ",
+          "instructionEn": "Lift the melody with F Major, then flow naturally into C and G.",
+          "instructionKm": "លើកសំឡេងជាមួយ F Major ហើយបន្តទៅ C និង G ឱ្យរលូន។",
+          "bpm": 82,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [
+            {
+              "label": "F",
+              "midiNotes": [
+                53,
+                57,
+                60
+              ]
+            },
+            {
+              "label": "C",
+              "midiNotes": [
+                60,
+                64,
+                67
+              ]
+            },
+            {
+              "label": "G",
+              "midiNotes": [
+                55,
+                59,
+                62
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "midiNotes": [
+                53,
+                57,
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play F Major (F)",
+              "promptKm": "ចុចអ័រគ័រ F",
+              "chordLabel": "F"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play C Major (C)",
+              "promptKm": "ចុចអ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                55,
+                59,
+                62
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play G Major (G)",
+              "promptKm": "ចុចអ័រគ័រ G",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play C Major (C)",
+              "promptKm": "ចុចអ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                53,
+                57,
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play F Major (F)",
+              "promptKm": "ចុចអ័រគ័រ F",
+              "chordLabel": "F"
+            },
+            {
+              "midiNotes": [
+                55,
+                59,
+                62
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play G Major (G)",
+              "promptKm": "ចុចអ័រគ័រ G",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                53,
+                57,
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Play F Major (F)",
+              "promptKm": "ចុចអ័រគ័រ F",
+              "chordLabel": "F"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Land home on C Major",
+              "promptKm": "បញ្ចប់លើ C Major",
+              "chordLabel": "C"
+            }
           ]
         },
         {
-          "id": "chords_5_dmin",
-          "stepNumber": 5,
-          "title": "D Minor",
-          "subtitle": "Root Position • Minor Triad",
-          "handLabel": "Right Hand • Fingers 1, 3, 5",
-          "instruction": "Press D, F, and A together to play D Minor",
-          "notes": [
-            { "midi": 62, "finger": 1 },
-            { "midi": 65, "finger": 3 },
-            { "midi": 69, "finger": 5 }
+          "id": "chords_5_pop_4chord",
+          "number": 5,
+          "titleEn": "4-Chord Pop Loop",
+          "titleKm": "លំដាប់ប៉ុប ៤ អ័រគ័រ",
+          "subtitleEn": "Master the hit progression: C → G → Am → F",
+          "subtitleKm": "លំដាប់ពេញនិយមបំផុត៖ C → G → Am → F",
+          "instructionEn": "Turn on Play Pattern and cycle twice through C, G, Am, and F.",
+          "instructionKm": "បើកលេងចង្វាក់ ហើយប្តូរអ័រគ័រ C, G, Am និង F ចំនួន ២ ជុំ។",
+          "bpm": 86,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [
+            {
+              "label": "C",
+              "midiNotes": [
+                60,
+                64,
+                67
+              ]
+            },
+            {
+              "label": "G",
+              "midiNotes": [
+                55,
+                59,
+                62
+              ]
+            },
+            {
+              "label": "Am",
+              "midiNotes": [
+                57,
+                60,
+                64
+              ]
+            },
+            {
+              "label": "F",
+              "midiNotes": [
+                53,
+                57,
+                60
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Loop 1: C Major",
+              "promptKm": "ជុំ ១៖ អ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                55,
+                59,
+                62
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Loop 1: G Major",
+              "promptKm": "ជុំ ១៖ អ័រគ័រ G",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                57,
+                60,
+                64
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Loop 1: A Minor",
+              "promptKm": "ជុំ ១៖ អ័រគ័រ Am",
+              "chordLabel": "Am"
+            },
+            {
+              "midiNotes": [
+                53,
+                57,
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Loop 1: F Major",
+              "promptKm": "ជុំ ១៖ អ័រគ័រ F",
+              "chordLabel": "F"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Loop 2: C Major",
+              "promptKm": "ជុំ ២៖ អ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                55,
+                59,
+                62
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Loop 2: G Major",
+              "promptKm": "ជុំ ២៖ អ័រគ័រ G",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                57,
+                60,
+                64
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Loop 2: A Minor",
+              "promptKm": "ជុំ ២៖ អ័រគ័រ Am",
+              "chordLabel": "Am"
+            },
+            {
+              "midiNotes": [
+                53,
+                57,
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Loop 2: F Major",
+              "promptKm": "ជុំ ២៖ អ័រគ័រ F",
+              "chordLabel": "F"
+            }
           ]
         },
         {
-          "id": "chords_6_cmaj7",
-          "stepNumber": 6,
-          "title": "C Major 7",
-          "subtitle": "Root Position • Seventh Chord",
-          "handLabel": "Right Hand • Fingers 1, 2, 3, 5",
-          "instruction": "Press C, E, G, and B together for C Major 7",
-          "notes": [
-            { "midi": 60, "finger": 1 },
-            { "midi": 64, "finger": 2 },
-            { "midi": 67, "finger": 3 },
-            { "midi": 71, "finger": 5 }
+          "id": "chords_6_minor_ballad",
+          "number": 6,
+          "titleEn": "Minor Ballad Loop",
+          "titleKm": "ចង្វាក់បាឡាដ Am → F → C → G",
+          "subtitleEn": "Expressive ballad cycle: Am → F → C → G",
+          "subtitleKm": "លំដាប់បាឡាដមនោសញ្ចេតនា៖ Am → F → C → G",
+          "instructionEn": "Open on A Minor for a warm cinematic mood and loop twice smoothly.",
+          "instructionKm": "ចាប់ផ្តើមពី Am ដើម្បីបង្កើតអារម្មណ៍បាឡាដស្រទន់ ហើយលេង ២ ជុំ។",
+          "bpm": 76,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [
+            {
+              "label": "Am",
+              "midiNotes": [
+                57,
+                60,
+                64
+              ]
+            },
+            {
+              "label": "F",
+              "midiNotes": [
+                53,
+                57,
+                60
+              ]
+            },
+            {
+              "label": "C",
+              "midiNotes": [
+                60,
+                64,
+                67
+              ]
+            },
+            {
+              "label": "G",
+              "midiNotes": [
+                55,
+                59,
+                62
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "midiNotes": [
+                57,
+                60,
+                64
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Cycle 1: A Minor",
+              "promptKm": "ជុំ ១៖ អ័រគ័រ Am",
+              "chordLabel": "Am"
+            },
+            {
+              "midiNotes": [
+                53,
+                57,
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Cycle 1: F Major",
+              "promptKm": "ជុំ ១៖ អ័រគ័រ F",
+              "chordLabel": "F"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Cycle 1: C Major",
+              "promptKm": "ជុំ ១៖ អ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                55,
+                59,
+                62
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Cycle 1: G Major",
+              "promptKm": "ជុំ ១៖ អ័រគ័រ G",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                57,
+                60,
+                64
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Cycle 2: A Minor",
+              "promptKm": "ជុំ ២៖ អ័រគ័រ Am",
+              "chordLabel": "Am"
+            },
+            {
+              "midiNotes": [
+                53,
+                57,
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Cycle 2: F Major",
+              "promptKm": "ជុំ ២៖ អ័រគ័រ F",
+              "chordLabel": "F"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Cycle 2: C Major",
+              "promptKm": "ជុំ ២៖ អ័រគ័រ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                55,
+                59,
+                62
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Cycle 2: G Major",
+              "promptKm": "ជុំ ២៖ អ័រគ័រ G",
+              "chordLabel": "G"
+            }
+          ]
+        },
+        {
+          "id": "chords_7_dm_em",
+          "number": 7,
+          "titleEn": "Adding Dm & Em",
+          "titleKm": "បន្ថែមអ័រគ័រ Dm និង Em",
+          "subtitleEn": "Songwriter harmony: C → Em → Am → Dm → G → C",
+          "subtitleKm": "លំដាប់អ័រគ័រសម្បូរបែប៖ C → Em → Am → Dm → G → C",
+          "instructionEn": "Step cleanly through Em and Dm before resolving home via G → C.",
+          "instructionKm": "លេងឆ្លងកាត់ Em និង Dm យ៉ាងរលូន មុននឹងបញ្ចប់ដោយ G → C។",
+          "bpm": 84,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [
+            {
+              "label": "C",
+              "midiNotes": [
+                60,
+                64,
+                67
+              ]
+            },
+            {
+              "label": "Em",
+              "midiNotes": [
+                64,
+                67,
+                71
+              ]
+            },
+            {
+              "label": "Am",
+              "midiNotes": [
+                57,
+                60,
+                64
+              ]
+            },
+            {
+              "label": "Dm",
+              "midiNotes": [
+                62,
+                65,
+                69
+              ]
+            },
+            {
+              "label": "G",
+              "midiNotes": [
+                55,
+                59,
+                62
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Start on C Major",
+              "promptKm": "ចាប់ផ្តើមលើ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                64,
+                67,
+                71
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Color with E Minor (Em)",
+              "promptKm": "បន្ថែមពណ៌ដោយ Em",
+              "chordLabel": "Em"
+            },
+            {
+              "midiNotes": [
+                57,
+                60,
+                64
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Flow into A Minor (Am)",
+              "promptKm": "បន្តទៅ Am",
+              "chordLabel": "Am"
+            },
+            {
+              "midiNotes": [
+                62,
+                65,
+                69
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Warm step to D Minor (Dm)",
+              "promptKm": "ប្តូរទៅ Dm",
+              "chordLabel": "Dm"
+            },
+            {
+              "midiNotes": [
+                55,
+                59,
+                62
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Build tension on G Major",
+              "promptKm": "ត្រៀមបញ្ចប់លើ G",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Resolve home on C Major",
+              "promptKm": "បញ្ចប់យ៉ាងរលូនលើ C",
+              "chordLabel": "C"
+            }
+          ]
+        },
+        {
+          "id": "chords_8_upbeat_drill",
+          "number": 8,
+          "titleEn": "Upbeat Rhythm Switching",
+          "titleKm": "ប្តូរអ័រគ័រលឿនតាមចង្វាក់ 104 BPM",
+          "subtitleEn": "Crisp 8-bar pop chord drill at 104 BPM",
+          "subtitleKm": "ហាត់ប្តូរអ័រគ័រ ៨ បារ យ៉ាងស្វាហាប់នៅល្បឿន 104 BPM",
+          "instructionEn": "Keep up with the 104 BPM groove and hit every chord cleanly on beat 1.",
+          "instructionKm": "រក្សាល្បឿន 104 BPM ហើយចុចប្តូរអ័រគ័រឱ្យចំចង្វាក់ទី ១។",
+          "bpm": 104,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 / 49 Keys",
+          "chordPads": [
+            {
+              "label": "C",
+              "midiNotes": [
+                60,
+                64,
+                67
+              ]
+            },
+            {
+              "label": "G",
+              "midiNotes": [
+                55,
+                59,
+                62
+              ]
+            },
+            {
+              "label": "Am",
+              "midiNotes": [
+                57,
+                60,
+                64
+              ]
+            },
+            {
+              "label": "F",
+              "midiNotes": [
+                53,
+                57,
+                60
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Bar 1: C Major",
+              "promptKm": "បារ ១៖ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                55,
+                59,
+                62
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Bar 2: G Major",
+              "promptKm": "បារ ២៖ G",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                57,
+                60,
+                64
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Bar 3: A Minor",
+              "promptKm": "បារ ៣៖ Am",
+              "chordLabel": "Am"
+            },
+            {
+              "midiNotes": [
+                53,
+                57,
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Bar 4: F Major",
+              "promptKm": "បារ ៤៖ F",
+              "chordLabel": "F"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Bar 5: C Major",
+              "promptKm": "បារ ៥៖ C",
+              "chordLabel": "C"
+            },
+            {
+              "midiNotes": [
+                55,
+                59,
+                62
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Bar 6: G Major",
+              "promptKm": "បារ ៦៖ G",
+              "chordLabel": "G"
+            },
+            {
+              "midiNotes": [
+                53,
+                57,
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Bar 7: F Major lift",
+              "promptKm": "បារ ៧៖ F",
+              "chordLabel": "F"
+            },
+            {
+              "midiNotes": [
+                60,
+                64,
+                67
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Bar 8: Finish strong on C!",
+              "promptKm": "បារ ៨៖ បញ្ចប់លើ C!",
+              "chordLabel": "C"
+            }
           ]
         }
       ]
     },
     {
-      "id": "step_songs",
-      "number": 4,
-      "title": "4. Songs",
-      "iconType": "SONGS",
-      "status": "UNLOCKED",
-      "description": "Play a complete 4-chord pop song progression smoothly in sequence.",
-      "exercises": [
+      "id": "track_full_songs",
+      "order": 4,
+      "mode": "FULL_SONG_PRACTICE",
+      "iconType": "FULL_SONGS",
+      "titleEn": "Full Song Practice",
+      "titleKm": "ហាត់លេងបទចម្រៀងពេញ",
+      "subtitleEn": "Learn full songs first at 70% Slow, then perform at 100% Tempo.",
+      "subtitleKm": "ហាត់លេងបទពេញពីល្បឿន 70% យឺត រួចឡើងដល់ 100% ធម្មតា។",
+      "lessons": [
         {
-          "id": "songs_1_bar1_c",
-          "stepNumber": 1,
-          "title": "Bar 1 • C Major",
-          "subtitle": "Pop Progression • I Chord",
-          "handLabel": "Right Hand • Fingers 1, 3, 5",
-          "instruction": "Start the song cleanly on C Major",
-          "notes": [
-            { "midi": 60, "finger": 1 },
-            { "midi": 64, "finger": 3 },
-            { "midi": 67, "finger": 5 }
+          "id": "song_1_ode_slow",
+          "number": 1,
+          "titleEn": "Ode to Joy — Slow",
+          "titleKm": "បទ Ode to Joy — ល្បឿនយឺត",
+          "subtitleEn": "70% practice tempo • 25-key melody sections",
+          "subtitleKm": "ល្បឿនហាត់ 70% • មេឡូឌីលើក្តារ ២៥ គ្រាប់",
+          "instructionEn": "Learn Intro, Verse, Chorus, and Finale of Ode to Joy calmly at 70% tempo.",
+          "instructionKm": "ហាត់លេងផ្នែកផ្តើម វគ្គទី ១ បន្ទរ និងបញ្ចប់នៃបទ Ode to Joy នៅល្បឿន 70%។",
+          "bpm": 96,
+          "targetTempoRatio": 0.7,
+          "keyboardStartMidi": 60,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Intro: E4",
+              "promptKm": "ផ្តើម៖ E4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Intro: E4",
+              "promptKm": "ផ្តើម៖ E4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Intro: F4",
+              "promptKm": "ផ្តើម៖ F4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Intro: G4",
+              "promptKm": "ផ្តើម៖ G4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Verse: G4",
+              "promptKm": "វគ្គទី ១៖ G4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Verse: F4",
+              "promptKm": "វគ្គទី ១៖ F4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Verse: E4",
+              "promptKm": "វគ្គទី ១៖ E4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Verse: D4",
+              "promptKm": "វគ្គទី ១៖ D4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: C4",
+              "promptKm": "បន្ទរ៖ C4",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: C4",
+              "promptKm": "បន្ទរ៖ C4",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: D4",
+              "promptKm": "បន្ទរ៖ D4",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: E4",
+              "promptKm": "បន្ទរ៖ E4",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Finale: D4",
+              "promptKm": "បញ្ចប់៖ D4",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Finale: C4",
+              "promptKm": "បញ្ចប់៖ C4",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Finale: Hold C4 to finish",
+              "promptKm": "បញ្ចប់៖ កាន់ C4",
+              "sectionLabel": "Finale"
+            }
           ]
         },
         {
-          "id": "songs_2_bar2_g",
-          "stepNumber": 2,
-          "title": "Bar 2 • G Major",
-          "subtitle": "Pop Progression • V Chord",
-          "handLabel": "Right Hand • Fingers 1, 3, 5",
-          "instruction": "Shift smoothly down to G Major",
-          "notes": [
-            { "midi": 55, "finger": 1 },
-            { "midi": 59, "finger": 3 },
-            { "midi": 62, "finger": 5 }
+          "id": "song_2_ode_normal",
+          "number": 2,
+          "titleEn": "Ode to Joy — Normal",
+          "titleKm": "បទ Ode to Joy — ល្បឿនធម្មតា",
+          "subtitleEn": "100% concert tempo • 25-key full performance",
+          "subtitleKm": "ល្បឿនធម្មតា 100% • លេងពេញបទលើក្តារ ២៥ គ្រាប់",
+          "instructionEn": "Perform Ode to Joy all the way through at full 100% tempo.",
+          "instructionKm": "លេងបទ Ode to Joy ពីដើមដល់ចប់នៅល្បឿនធម្មតា 100%។",
+          "bpm": 96,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 60,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Intro: E4",
+              "promptKm": "ផ្តើម៖ E4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Intro: E4",
+              "promptKm": "ផ្តើម៖ E4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Intro: F4",
+              "promptKm": "ផ្តើម៖ F4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Intro: G4",
+              "promptKm": "ផ្តើម៖ G4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Verse: G4",
+              "promptKm": "វគ្គទី ១៖ G4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Verse: F4",
+              "promptKm": "វគ្គទី ១៖ F4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Verse: E4",
+              "promptKm": "វគ្គទី ១៖ E4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Verse: D4",
+              "promptKm": "វគ្គទី ១៖ D4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: C4",
+              "promptKm": "បន្ទរ៖ C4",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: C4",
+              "promptKm": "បន្ទរ៖ C4",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: D4",
+              "promptKm": "បន្ទរ៖ D4",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: E4",
+              "promptKm": "បន្ទរ៖ E4",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                62
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Finale: D4",
+              "promptKm": "បញ្ចប់៖ D4",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 1.0,
+              "promptEn": "Finale: C4",
+              "promptKm": "បញ្ចប់៖ C4",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                60
+              ],
+              "badges": {},
+              "beatDuration": 2.0,
+              "promptEn": "Finale: Hold C4 to finish",
+              "promptKm": "បញ្ចប់៖ កាន់ C4",
+              "sectionLabel": "Finale"
+            }
           ]
         },
         {
-          "id": "songs_3_bar3_am",
-          "stepNumber": 3,
-          "title": "Bar 3 • A Minor",
-          "subtitle": "Pop Progression • vi Chord",
-          "handLabel": "Right Hand • Fingers 1, 3, 5",
-          "instruction": "Move up one white key to A Minor",
-          "notes": [
-            { "midi": 57, "finger": 1 },
-            { "midi": 60, "finger": 3 },
-            { "midi": 64, "finger": 5 }
+          "id": "song_3_sunset_slow",
+          "number": 3,
+          "titleEn": "Sunset Pop Ballad — Slow",
+          "titleKm": "បទ Sunset Pop Ballad — ល្បឿនយឺត",
+          "subtitleEn": "70% tempo • 25-key 2-thumb C–G–Am–F ballad",
+          "subtitleKm": "ល្បឿន 70% • មេដៃ ២ C–G–Am–F លើក្តារ ២៥ គ្រាប់",
+          "instructionEn": "Lock in both thumbs slowly across Intro, Verse, Chorus, and Finale.",
+          "instructionKm": "ហាត់ស៊ីសង្វាក់មេដៃទាំង ២ យឺតៗតាមផ្នែកនីមួយៗនៃបទ Sunset Pop Ballad។",
+          "bpm": 84,
+          "targetTempoRatio": 0.7,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                48,
+                64
+              ],
+              "badges": {
+                "48": "L",
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Intro (C): L C3 + R E4",
+              "promptKm": "ផ្តើម (C)៖ ឆ្វេង C3 + ស្តាំ E4",
+              "chordLabel": "C",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Intro: R G4",
+              "promptKm": "ផ្តើម៖ ស្តាំ G4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Intro: R E4",
+              "promptKm": "ផ្តើម៖ ស្តាំ E4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                55,
+                62
+              ],
+              "badges": {
+                "55": "L",
+                "62": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Verse (G): L G3 + R D4",
+              "promptKm": "វគ្គទី ១ (G)៖ ឆ្វេង G3 + ស្តាំ D4",
+              "chordLabel": "G",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Verse: R G4",
+              "promptKm": "វគ្គទី ១៖ ស្តាំ G4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Verse: R E4",
+              "promptKm": "វគ្គទី ១៖ ស្តាំ E4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                57,
+                60
+              ],
+              "badges": {
+                "57": "L",
+                "60": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Chorus (Am): L A3 + R C4",
+              "promptKm": "បន្ទរ (Am)៖ ឆ្វេង A3 + ស្តាំ C4",
+              "chordLabel": "Am",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: R E4",
+              "promptKm": "បន្ទរ៖ ស្តាំ E4",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: R G4",
+              "promptKm": "បន្ទរ៖ ស្តាំ G4",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                53,
+                65
+              ],
+              "badges": {
+                "53": "L",
+                "65": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Finale (F): L F3 + R F4",
+              "promptKm": "បញ្ចប់ (F)៖ ឆ្វេង F3 + ស្តាំ F4",
+              "chordLabel": "F",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                55,
+                62
+              ],
+              "badges": {
+                "55": "L",
+                "62": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Finale (G): L G3 + R D4",
+              "promptKm": "បញ្ចប់ (G)៖ ឆ្វេង G3 + ស្តាំ D4",
+              "chordLabel": "G",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                48,
+                60
+              ],
+              "badges": {
+                "48": "L",
+                "60": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Finale (C): L C3 + R C4",
+              "promptKm": "បញ្ចប់ (C)៖ ឆ្វេង C3 + ស្តាំ C4",
+              "chordLabel": "C",
+              "sectionLabel": "Finale"
+            }
           ]
         },
         {
-          "id": "songs_4_bar4_f",
-          "stepNumber": 4,
-          "title": "Bar 4 • F Major",
-          "subtitle": "Pop Progression • IV Chord",
-          "handLabel": "Right Hand • Fingers 1, 3, 5",
-          "instruction": "Play F Major to lift into the bridge",
-          "notes": [
-            { "midi": 53, "finger": 1 },
-            { "midi": 57, "finger": 3 },
-            { "midi": 60, "finger": 5 }
+          "id": "song_4_sunset_normal",
+          "number": 4,
+          "titleEn": "Sunset Pop Ballad — Normal",
+          "titleKm": "បទ Sunset Pop Ballad — ល្បឿនធម្មតា",
+          "subtitleEn": "100% tempo • 25-key 2-thumb full performance",
+          "subtitleKm": "ល្បឿន 100% • លេងពេញបទមេដៃ ២ លើក្តារ ២៥ គ្រាប់",
+          "instructionEn": "Play Sunset Pop Ballad smoothly at full speed with balanced L bass and R melody.",
+          "instructionKm": "លេងបទ Sunset Pop Ballad នៅល្បឿនពេញ 100% ជាមួយបាស និងមេឡូឌីស្មើគ្នា។",
+          "bpm": 84,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 48,
+          "keyboardEndMidi": 72,
+          "recommendedLayout": "25 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                48,
+                64
+              ],
+              "badges": {
+                "48": "L",
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Intro (C): L C3 + R E4",
+              "promptKm": "ផ្តើម (C)៖ ឆ្វេង C3 + ស្តាំ E4",
+              "chordLabel": "C",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Intro: R G4",
+              "promptKm": "ផ្តើម៖ ស្តាំ G4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Intro: R E4",
+              "promptKm": "ផ្តើម៖ ស្តាំ E4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                55,
+                62
+              ],
+              "badges": {
+                "55": "L",
+                "62": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Verse (G): L G3 + R D4",
+              "promptKm": "វគ្គទី ១ (G)៖ ឆ្វេង G3 + ស្តាំ D4",
+              "chordLabel": "G",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Verse: R G4",
+              "promptKm": "វគ្គទី ១៖ ស្តាំ G4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Verse: R E4",
+              "promptKm": "វគ្គទី ១៖ ស្តាំ E4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                57,
+                60
+              ],
+              "badges": {
+                "57": "L",
+                "60": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Chorus (Am): L A3 + R C4",
+              "promptKm": "បន្ទរ (Am)៖ ឆ្វេង A3 + ស្តាំ C4",
+              "chordLabel": "Am",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                64
+              ],
+              "badges": {
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: R E4",
+              "promptKm": "បន្ទរ៖ ស្តាំ E4",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                67
+              ],
+              "badges": {
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: R G4",
+              "promptKm": "បន្ទរ៖ ស្តាំ G4",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                53,
+                65
+              ],
+              "badges": {
+                "53": "L",
+                "65": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Finale (F): L F3 + R F4",
+              "promptKm": "បញ្ចប់ (F)៖ ឆ្វេង F3 + ស្តាំ F4",
+              "chordLabel": "F",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                55,
+                62
+              ],
+              "badges": {
+                "55": "L",
+                "62": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Finale (G): L G3 + R D4",
+              "promptKm": "បញ្ចប់ (G)៖ ឆ្វេង G3 + ស្តាំ D4",
+              "chordLabel": "G",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                48,
+                60
+              ],
+              "badges": {
+                "48": "L",
+                "60": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Finale (C): L C3 + R C4",
+              "promptKm": "បញ្ចប់ (C)៖ ឆ្វេង C3 + ស្តាំ C4",
+              "chordLabel": "C",
+              "sectionLabel": "Finale"
+            }
           ]
         },
         {
-          "id": "songs_5_finale_dm_c",
-          "stepNumber": 5,
-          "title": "Bridge • D Minor",
-          "subtitle": "Song Finale • ii Chord",
-          "handLabel": "Right Hand • Fingers 1, 3, 5",
-          "instruction": "Play D Minor cleanly to master Step 4!",
-          "notes": [
-            { "midi": 62, "finger": 1 },
-            { "midi": 65, "finger": 3 },
-            { "midi": 69, "finger": 5 }
+          "id": "song_5_canon_slow",
+          "number": 5,
+          "titleEn": "Canon Glow — Slow",
+          "titleKm": "បទ Canon Glow — ល្បឿនយឺត",
+          "subtitleEn": "70% tempo • 49-key classical-pop split",
+          "subtitleKm": "ល្បឿន 70% • លេងមេដៃ ២ លើក្តារ ៤៩ គ្រាប់",
+          "instructionEn": "Trace the iconic descending Canon melody over deep 49-key bass at 70% tempo.",
+          "instructionKm": "ហាត់លេងមេឡូឌី Canon ផ្សំជាមួយបាសជ្រៅលើក្តារ ៤៩ គ្រាប់នៅល្បឿន 70%។",
+          "bpm": 86,
+          "targetTempoRatio": 0.7,
+          "keyboardStartMidi": 43,
+          "keyboardEndMidi": 76,
+          "recommendedLayout": "49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                48,
+                76
+              ],
+              "badges": {
+                "48": "L",
+                "76": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Intro (C): L C3 + R E5",
+              "promptKm": "ផ្តើម (C)៖ ឆ្វេង C3 + ស្តាំ E5",
+              "chordLabel": "C",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                43,
+                74
+              ],
+              "badges": {
+                "43": "L",
+                "74": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Intro (G): L G2 + R D5",
+              "promptKm": "ផ្តើម (G)៖ ឆ្វេង G2 + ស្តាំ D5",
+              "chordLabel": "G",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                45,
+                72
+              ],
+              "badges": {
+                "45": "L",
+                "72": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Verse (Am): L A2 + R C5",
+              "promptKm": "វគ្គទី ១ (Am)៖ ឆ្វេង A2 + ស្តាំ C5",
+              "chordLabel": "Am",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                52,
+                71
+              ],
+              "badges": {
+                "52": "L",
+                "71": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Verse (Em): L E3 + R B4",
+              "promptKm": "វគ្គទី ១ (Em)៖ ឆ្វេង E3 + ស្តាំ B4",
+              "chordLabel": "Em",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                53,
+                69
+              ],
+              "badges": {
+                "53": "L",
+                "69": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Verse (F): L F3 + R A4",
+              "promptKm": "វគ្គទី ១ (F)៖ ឆ្វេង F3 + ស្តាំ A4",
+              "chordLabel": "F",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                48,
+                67
+              ],
+              "badges": {
+                "48": "L",
+                "67": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Chorus (C): L C3 + R G4",
+              "promptKm": "បន្ទរ (C)៖ ឆ្វេង C3 + ស្តាំ G4",
+              "chordLabel": "C",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                53,
+                69
+              ],
+              "badges": {
+                "53": "L",
+                "69": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Chorus (F): L F3 + R A4",
+              "promptKm": "បន្ទរ (F)៖ ឆ្វេង F3 + ស្តាំ A4",
+              "chordLabel": "F",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                43,
+                71
+              ],
+              "badges": {
+                "43": "L",
+                "71": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Chorus (G): L G2 + R B4",
+              "promptKm": "បន្ទរ (G)៖ ឆ្វេង G2 + ស្តាំ B4",
+              "chordLabel": "G",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                55,
+                74
+              ],
+              "badges": {
+                "55": "L",
+                "74": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Finale (G): L G3 + R D5",
+              "promptKm": "បញ្ចប់ (G)៖ ឆ្វេង G3 + ស្តាំ D5",
+              "chordLabel": "G",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                48,
+                72
+              ],
+              "badges": {
+                "48": "L",
+                "72": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Finale (C): L C3 + R C5",
+              "promptKm": "បញ្ចប់ (C)៖ ឆ្វេង C3 + ស្តាំ C5",
+              "chordLabel": "C",
+              "sectionLabel": "Finale"
+            }
+          ]
+        },
+        {
+          "id": "song_6_canon_normal",
+          "number": 6,
+          "titleEn": "Canon Glow — Normal",
+          "titleKm": "បទ Canon Glow — ល្បឿនធម្មតា",
+          "subtitleEn": "100% tempo • 49-key full arrangement",
+          "subtitleKm": "ល្បឿន 100% • លេងពេញបទលើក្តារ ៤៩ គ្រាប់",
+          "instructionEn": "Perform Canon Glow effortlessly from Intro to Finale at full 100% tempo.",
+          "instructionKm": "លេងបទ Canon Glow ពីផ្តើមដល់បញ្ចប់នៅល្បឿនធម្មតា 100%។",
+          "bpm": 86,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 43,
+          "keyboardEndMidi": 76,
+          "recommendedLayout": "49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                48,
+                76
+              ],
+              "badges": {
+                "48": "L",
+                "76": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Intro (C): L C3 + R E5",
+              "promptKm": "ផ្តើម (C)៖ ឆ្វេង C3 + ស្តាំ E5",
+              "chordLabel": "C",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                43,
+                74
+              ],
+              "badges": {
+                "43": "L",
+                "74": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Intro (G): L G2 + R D5",
+              "promptKm": "ផ្តើម (G)៖ ឆ្វេង G2 + ស្តាំ D5",
+              "chordLabel": "G",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                45,
+                72
+              ],
+              "badges": {
+                "45": "L",
+                "72": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Verse (Am): L A2 + R C5",
+              "promptKm": "វគ្គទី ១ (Am)៖ ឆ្វេង A2 + ស្តាំ C5",
+              "chordLabel": "Am",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                52,
+                71
+              ],
+              "badges": {
+                "52": "L",
+                "71": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Verse (Em): L E3 + R B4",
+              "promptKm": "វគ្គទី ១ (Em)៖ ឆ្វេង E3 + ស្តាំ B4",
+              "chordLabel": "Em",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                53,
+                69
+              ],
+              "badges": {
+                "53": "L",
+                "69": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Verse (F): L F3 + R A4",
+              "promptKm": "វគ្គទី ១ (F)៖ ឆ្វេង F3 + ស្តាំ A4",
+              "chordLabel": "F",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                48,
+                67
+              ],
+              "badges": {
+                "48": "L",
+                "67": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Chorus (C): L C3 + R G4",
+              "promptKm": "បន្ទរ (C)៖ ឆ្វេង C3 + ស្តាំ G4",
+              "chordLabel": "C",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                53,
+                69
+              ],
+              "badges": {
+                "53": "L",
+                "69": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Chorus (F): L F3 + R A4",
+              "promptKm": "បន្ទរ (F)៖ ឆ្វេង F3 + ស្តាំ A4",
+              "chordLabel": "F",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                43,
+                71
+              ],
+              "badges": {
+                "43": "L",
+                "71": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Chorus (G): L G2 + R B4",
+              "promptKm": "បន្ទរ (G)៖ ឆ្វេង G2 + ស្តាំ B4",
+              "chordLabel": "G",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                55,
+                74
+              ],
+              "badges": {
+                "55": "L",
+                "74": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Finale (G): L G3 + R D5",
+              "promptKm": "បញ្ចប់ (G)៖ ឆ្វេង G3 + ស្តាំ D5",
+              "chordLabel": "G",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                48,
+                72
+              ],
+              "badges": {
+                "48": "L",
+                "72": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Finale (C): L C3 + R C5",
+              "promptKm": "បញ្ចប់ (C)៖ ឆ្វេង C3 + ស្តាំ C5",
+              "chordLabel": "C",
+              "sectionLabel": "Finale"
+            }
+          ]
+        },
+        {
+          "id": "song_7_midnight_slow",
+          "number": 7,
+          "titleEn": "Midnight Rain — Slow",
+          "titleKm": "បទ Midnight Rain — ល្បឿនយឺត",
+          "subtitleEn": "70% tempo • 49-key Am–F–C–G 2-thumb ballad",
+          "subtitleKm": "ល្បឿន 70% • បាឡាដ Am–F–C–G លើក្តារ ៤៩ គ្រាប់",
+          "instructionEn": "Shape the emotional Am–F–C–G phrases gently across 49 keys at 70% tempo.",
+          "instructionKm": "ហាត់លេងឃ្លា Am–F–C–G ដ៏ស្រទន់លើក្តារ ៤៩ គ្រាប់នៅល្បឿន 70%។",
+          "bpm": 80,
+          "targetTempoRatio": 0.7,
+          "keyboardStartMidi": 43,
+          "keyboardEndMidi": 76,
+          "recommendedLayout": "49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                45,
+                64
+              ],
+              "badges": {
+                "45": "L",
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Intro (Am): L A2 + R E4",
+              "promptKm": "ផ្តើម (Am)៖ ឆ្វេង A2 + ស្តាំ E4",
+              "chordLabel": "Am",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                69
+              ],
+              "badges": {
+                "69": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Intro: R A4",
+              "promptKm": "ផ្តើម៖ ស្តាំ A4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                72
+              ],
+              "badges": {
+                "72": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Intro: R C5",
+              "promptKm": "ផ្តើម៖ ស្តាំ C5",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                53,
+                69
+              ],
+              "badges": {
+                "53": "L",
+                "69": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Verse (F): L F3 + R A4",
+              "promptKm": "វគ្គទី ១ (F)៖ ឆ្វេង F3 + ស្តាំ A4",
+              "chordLabel": "F",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {
+                "65": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Verse: R F4",
+              "promptKm": "វគ្គទី ១៖ ស្តាំ F4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                69
+              ],
+              "badges": {
+                "69": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Verse: R A4",
+              "promptKm": "វគ្គទី ១៖ ស្តាំ A4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                48,
+                67
+              ],
+              "badges": {
+                "48": "L",
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Chorus (C): L C3 + R G4",
+              "promptKm": "បន្ទរ (C)៖ ឆ្វេង C3 + ស្តាំ G4",
+              "chordLabel": "C",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                72
+              ],
+              "badges": {
+                "72": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: R C5",
+              "promptKm": "បន្ទរ៖ ស្តាំ C5",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                76
+              ],
+              "badges": {
+                "76": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: R E5",
+              "promptKm": "បន្ទរ៖ ស្តាំ E5",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                43,
+                74
+              ],
+              "badges": {
+                "43": "L",
+                "74": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Finale (G): L G2 + R D5",
+              "promptKm": "បញ្ចប់ (G)៖ ឆ្វេង G2 + ស្តាំ D5",
+              "chordLabel": "G",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                71
+              ],
+              "badges": {
+                "71": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Finale: R B4",
+              "promptKm": "បញ្ចប់៖ ស្តាំ B4",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                45,
+                69
+              ],
+              "badges": {
+                "45": "L",
+                "69": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Finale (Am): L A2 + R A4",
+              "promptKm": "បញ្ចប់ (Am)៖ ឆ្វេង A2 + ស្តាំ A4",
+              "chordLabel": "Am",
+              "sectionLabel": "Finale"
+            }
+          ]
+        },
+        {
+          "id": "song_8_midnight_normal",
+          "number": 8,
+          "titleEn": "Midnight Rain — Normal",
+          "titleKm": "បទ Midnight Rain — ល្បឿនធម្មតា",
+          "subtitleEn": "100% tempo • 49-key Am–F–C–G full performance",
+          "subtitleKm": "ល្បឿន 100% • លេងពេញបទ Am–F–C–G លើក្តារ ៤៩ គ្រាប់",
+          "instructionEn": "Bring Midnight Rain to life at full 100% tempo with expressive dynamics.",
+          "instructionKm": "លេងបទ Midnight Rain ពេញលេញនៅល្បឿនធម្មតា 100%។",
+          "bpm": 80,
+          "targetTempoRatio": 1.0,
+          "keyboardStartMidi": 43,
+          "keyboardEndMidi": 76,
+          "recommendedLayout": "49 Keys",
+          "chordPads": [],
+          "steps": [
+            {
+              "midiNotes": [
+                45,
+                64
+              ],
+              "badges": {
+                "45": "L",
+                "64": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Intro (Am): L A2 + R E4",
+              "promptKm": "ផ្តើម (Am)៖ ឆ្វេង A2 + ស្តាំ E4",
+              "chordLabel": "Am",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                69
+              ],
+              "badges": {
+                "69": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Intro: R A4",
+              "promptKm": "ផ្តើម៖ ស្តាំ A4",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                72
+              ],
+              "badges": {
+                "72": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Intro: R C5",
+              "promptKm": "ផ្តើម៖ ស្តាំ C5",
+              "sectionLabel": "Intro"
+            },
+            {
+              "midiNotes": [
+                53,
+                69
+              ],
+              "badges": {
+                "53": "L",
+                "69": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Verse (F): L F3 + R A4",
+              "promptKm": "វគ្គទី ១ (F)៖ ឆ្វេង F3 + ស្តាំ A4",
+              "chordLabel": "F",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                65
+              ],
+              "badges": {
+                "65": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Verse: R F4",
+              "promptKm": "វគ្គទី ១៖ ស្តាំ F4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                69
+              ],
+              "badges": {
+                "69": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Verse: R A4",
+              "promptKm": "វគ្គទី ១៖ ស្តាំ A4",
+              "sectionLabel": "Verse"
+            },
+            {
+              "midiNotes": [
+                48,
+                67
+              ],
+              "badges": {
+                "48": "L",
+                "67": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Chorus (C): L C3 + R G4",
+              "promptKm": "បន្ទរ (C)៖ ឆ្វេង C3 + ស្តាំ G4",
+              "chordLabel": "C",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                72
+              ],
+              "badges": {
+                "72": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: R C5",
+              "promptKm": "បន្ទរ៖ ស្តាំ C5",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                76
+              ],
+              "badges": {
+                "76": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Chorus: R E5",
+              "promptKm": "បន្ទរ៖ ស្តាំ E5",
+              "sectionLabel": "Chorus"
+            },
+            {
+              "midiNotes": [
+                43,
+                74
+              ],
+              "badges": {
+                "43": "L",
+                "74": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Finale (G): L G2 + R D5",
+              "promptKm": "បញ្ចប់ (G)៖ ឆ្វេង G2 + ស្តាំ D5",
+              "chordLabel": "G",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                71
+              ],
+              "badges": {
+                "71": "R"
+              },
+              "beatDuration": 1.0,
+              "promptEn": "Finale: R B4",
+              "promptKm": "បញ្ចប់៖ ស្តាំ B4",
+              "sectionLabel": "Finale"
+            },
+            {
+              "midiNotes": [
+                45,
+                69
+              ],
+              "badges": {
+                "45": "L",
+                "69": "R"
+              },
+              "beatDuration": 2.0,
+              "promptEn": "Finale (Am): L A2 + R A4",
+              "promptKm": "បញ្ចប់ (Am)៖ ឆ្វេង A2 + ស្តាំ A4",
+              "chordLabel": "Am",
+              "sectionLabel": "Finale"
+            }
           ]
         }
-      ]
-    }
-  ],
-  "fingerGuideSteps": [
-    {
-      "id": "chords_1_cmaj",
-      "stepNumber": 1,
-      "title": "C Major",
-      "subtitle": "Root Position • Triad",
-      "handLabel": "Right Hand • Fingers 1, 3, 5",
-      "instruction": "Press highlighted keys together to play C Major",
-      "notes": [
-        { "midi": 60, "finger": 1 },
-        { "midi": 64, "finger": 3 },
-        { "midi": 67, "finger": 5 }
-      ]
-    },
-    {
-      "id": "chords_2_gmaj",
-      "stepNumber": 2,
-      "title": "G Major",
-      "subtitle": "Root Position • Triad",
-      "handLabel": "Right Hand • Fingers 1, 3, 5",
-      "instruction": "Press highlighted keys together to play G Major",
-      "notes": [
-        { "midi": 55, "finger": 1 },
-        { "midi": 59, "finger": 3 },
-        { "midi": 62, "finger": 5 }
-      ]
-    },
-    {
-      "id": "chords_3_amin",
-      "stepNumber": 3,
-      "title": "A Minor",
-      "subtitle": "Root Position • Minor Triad",
-      "handLabel": "Right Hand • Fingers 1, 3, 5",
-      "instruction": "Press highlighted keys together to play A Minor",
-      "notes": [
-        { "midi": 57, "finger": 1 },
-        { "midi": 60, "finger": 3 },
-        { "midi": 64, "finger": 5 }
-      ]
-    },
-    {
-      "id": "chords_4_fmaj",
-      "stepNumber": 4,
-      "title": "F Major",
-      "subtitle": "Root Position • Triad",
-      "handLabel": "Right Hand • Fingers 1, 3, 5",
-      "instruction": "Press highlighted keys together to play F Major",
-      "notes": [
-        { "midi": 53, "finger": 1 },
-        { "midi": 57, "finger": 3 },
-        { "midi": 60, "finger": 5 }
-      ]
-    },
-    {
-      "id": "chords_5_dmin",
-      "stepNumber": 5,
-      "title": "D Minor",
-      "subtitle": "Root Position • Minor Triad",
-      "handLabel": "Right Hand • Fingers 1, 3, 5",
-      "instruction": "Press highlighted keys together to play D Minor",
-      "notes": [
-        { "midi": 62, "finger": 1 },
-        { "midi": 65, "finger": 3 },
-        { "midi": 69, "finger": 5 }
       ]
     }
   ]

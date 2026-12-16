@@ -2,7 +2,6 @@ package com.surdoplay.app.viewmodel
 
 import android.app.Application
 import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
@@ -52,7 +51,8 @@ enum class PlaySheet {
 sealed interface SurdoRoute {
     data class MainTab(val tab: AppTab) : SurdoRoute
     data object Settings : SurdoRoute
-    data class FingerGuide(val roadmapStepId: String = "step_keys") : SurdoRoute
+    data class LessonTrack(val trackId: String) : SurdoRoute
+    data class LessonPractice(val trackId: String, val lessonId: String) : SurdoRoute
     data class UploadScan(val songId: String? = null) : SurdoRoute
 }
 
@@ -70,7 +70,7 @@ data class SurdoUiState(
     val uploadedAudioLabel: String? = null,
     val scanProgressState: ScanProgressState = ScanProgressState.Idle,
     val appUpdateState: AppUpdateState = AppUpdateState.Idle,
-    val contentOtaState: ContentOtaState = ContentOtaState.Idle(2, "Bundled Offline", ""),
+    val contentOtaState: ContentOtaState = ContentOtaState.Idle(3, "Bundled Offline", ""),
     val statusBanner: String? = null
 )
 
@@ -286,34 +286,40 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun openLessonStep(roadmapStepId: String) {
+    fun openLessonTrack(trackId: String) {
         stopAllAudioAndRhythm()
-        _uiState.update { it.copy(route = SurdoRoute.FingerGuide(roadmapStepId)) }
+        _uiState.update { it.copy(route = SurdoRoute.LessonTrack(trackId)) }
     }
 
-    fun closeFingerGuide() {
+    fun closeLessonTrack() {
         stopAllAudioAndRhythm()
         _uiState.update { it.copy(route = SurdoRoute.MainTab(AppTab.LESSONS)) }
     }
 
-    fun recordExerciseCompleted(stepId: String, exerciseId: String) {
-        val bundle = _uiState.value.lessons
-        val step = bundle.roadmapSteps.firstOrNull { it.id == stepId }
-        val allExIds = if (step != null) {
-            LessonProgressMath.exercisesForStep(bundle, step).map { it.resolvedId(step.id) }
-        } else {
-            listOf(exerciseId)
-        }
+    fun openLessonPractice(trackId: String, lessonId: String) {
+        stopAllAudioAndRhythm()
+        _uiState.update { it.copy(route = SurdoRoute.LessonPractice(trackId, lessonId)) }
+    }
+
+    fun closeLessonPractice(trackId: String) {
+        stopAllAudioAndRhythm()
+        _uiState.update { it.copy(route = SurdoRoute.LessonTrack(trackId)) }
+    }
+
+    fun recordLessonRoundPassed(lessonId: String, roundNumber: Int) {
+        val clampedRound = roundNumber.coerceIn(1, 3)
         val today = LocalDate.now().toEpochDay()
 
-        // Immediate optimistic UI update so progress bar & streak update without frame delay
+        // Immediate optimistic UI update so mastery rings & streak update without frame delay
         _uiState.update { state ->
             val current = state.lessonProgress
-            val nextExs = current.completedExerciseIds + exerciseId
-            val nextSteps = if (allExIds.all { it in nextExs }) {
-                current.completedStepIds + stepId
+            val existingRound = current.lessonRounds[lessonId] ?: 0
+            val nextRound = maxOf(existingRound, clampedRound)
+            val nextRounds = current.lessonRounds + (lessonId to nextRound)
+            val nextMastered = if (nextRound >= 3) {
+                current.masteredLessonIds + lessonId
             } else {
-                current.completedStepIds
+                current.masteredLessonIds
             }
             val (nextStreak, nextDay) = LessonProgressMath.updateDailyStreak(
                 currentStreak = current.streakDays,
@@ -322,8 +328,8 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
             )
             state.copy(
                 lessonProgress = LessonProgress(
-                    completedExerciseIds = nextExs,
-                    completedStepIds = nextSteps,
+                    masteredLessonIds = nextMastered,
+                    lessonRounds = nextRounds,
                     streakDays = nextStreak,
                     lastPracticeEpochDay = nextDay
                 )
@@ -331,12 +337,7 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
         }
 
         viewModelScope.launch {
-            prefsRepo.recordExerciseCompletion(
-                stepId = stepId,
-                exerciseId = exerciseId,
-                allExerciseIdsInStep = allExIds,
-                todayEpochDay = today
-            )
+            prefsRepo.recordLessonRoundPassed(lessonId, clampedRound, today)
         }
     }
 

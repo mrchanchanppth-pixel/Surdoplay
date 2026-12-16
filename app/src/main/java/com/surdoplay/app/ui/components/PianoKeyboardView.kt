@@ -24,6 +24,9 @@ import androidx.compose.ui.unit.dp
 import com.surdoplay.app.data.model.PianoMath
 import com.surdoplay.app.ui.theme.SurdoColors
 
+private val SubtleHighlightColor = SurdoColors.AppleBlue.copy(alpha = 0.24f)
+private val SplitDividerColor = Color(0xFF48484A)
+
 private data class KeyGeom(val midi: Int, val rect: Rect)
 
 private class KeyLayoutCache {
@@ -167,7 +170,10 @@ fun PianoKeyboardView(
     useDoReMiLabels: Boolean = false,
     highlightedNotes: Map<Int, Int?> = emptyMap(),
     errorNotesProvider: () -> Set<Int> = { emptySet() },
-    showFeltStrip: Boolean = true
+    showFeltStrip: Boolean = true,
+    keyBadges: Map<Int, String> = emptyMap(),
+    subtleHighlightedNotes: Set<Int> = emptySet(),
+    splitAfterMidi: Int? = null
 ) {
     val currentWhiteNotes by rememberUpdatedState(visibleWhiteMidiNotes)
     val currentShowFelt by rememberUpdatedState(showFeltStrip)
@@ -193,7 +199,7 @@ fun PianoKeyboardView(
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         }
     }
-    val fingerNumberPaint = remember {
+    val badgePaint = remember {
         Paint().apply {
             isAntiAlias = true
             textAlign = Paint.Align.CENTER
@@ -286,6 +292,7 @@ fun PianoKeyboardView(
         val minLabelWidth = 14.dp.toPx()
 
         // 2. Render White Keys
+        val badgeOutlinePx = 1.25.dp.toPx()
         for (i in whites.indices) {
             val geom = whites[i]
             val midi = geom.midi
@@ -293,7 +300,9 @@ fun PianoKeyboardView(
             val isPressed = midi in pressedMidiNotes
             val isError = midi in errorMidiNotes
             val isHighlighted = midi in highlightedNotes
-            val fingerNum = highlightedNotes[midi]
+            val isSubtleHighlighted = !isError && !isHighlighted && midi in subtleHighlightedNotes
+            val badgeText = keyBadges[midi]?.takeIf { it.isNotEmpty() }
+                ?: highlightedNotes[midi]?.toString()
 
             val keyLeft = rect.left + gap * 0.5f
             val keyWidth = (rect.width - gap).coerceAtLeast(1f)
@@ -314,6 +323,15 @@ fun PianoKeyboardView(
                 size = Size(keyWidth, keyHeight),
                 cornerRadius = whiteCorner
             )
+
+            if (isSubtleHighlighted) {
+                drawRoundRect(
+                    color = SubtleHighlightColor,
+                    topLeft = Offset(keyLeft, keyTop),
+                    size = Size(keyWidth, keyHeight),
+                    cornerRadius = whiteCorner
+                )
+            }
 
             val topShadowH = if (isPressed) pressedShadowH else idleShadowH
             drawRect(
@@ -342,23 +360,30 @@ fun PianoKeyboardView(
                 )
             }
 
-            if (fingerNum != null) {
+            if (badgeText != null) {
                 val badgeRadius = (keyWidth * 0.30f).coerceIn(9.dp.toPx(), 16.dp.toPx())
                 val centerX = keyLeft + keyWidth * 0.5f
                 val centerY = keyTop + keyHeight - badgeRadius - 12.dp.toPx()
+                if (!isHighlighted && !isError) {
+                    drawCircle(
+                        color = SurdoColors.AppleBlue,
+                        radius = badgeRadius + badgeOutlinePx,
+                        center = Offset(centerX, centerY)
+                    )
+                }
                 drawCircle(
                     color = SurdoColors.PureWhite,
                     radius = badgeRadius,
                     center = Offset(centerX, centerY)
                 )
                 drawIntoCanvas { canvas ->
-                    fingerNumberPaint.textSize = badgeRadius * 1.25f
-                    val baselineOffset = (fingerNumberPaint.descent() + fingerNumberPaint.ascent()) / 2f
+                    badgePaint.textSize = badgeRadius * if (badgeText.length > 1) 0.95f else 1.25f
+                    val baselineOffset = (badgePaint.descent() + badgePaint.ascent()) / 2f
                     canvas.nativeCanvas.drawText(
-                        fingerNum.toString(),
+                        badgeText,
                         centerX,
                         centerY - baselineOffset,
-                        fingerNumberPaint
+                        badgePaint
                     )
                 }
             } else if (showLabels && keyWidth >= minLabelWidth) {
@@ -390,7 +415,9 @@ fun PianoKeyboardView(
             val isPressed = midi in pressedMidiNotes
             val isError = midi in errorMidiNotes
             val isHighlighted = midi in highlightedNotes
-            val fingerNum = highlightedNotes[midi]
+            val isSubtleHighlighted = !isError && !isHighlighted && midi in subtleHighlightedNotes
+            val badgeText = keyBadges[midi]?.takeIf { it.isNotEmpty() }
+                ?: highlightedNotes[midi]?.toString()
 
             val shadowOffset = if (isPressed) 1.dp.toPx() else 4.dp.toPx()
             drawRoundRect(
@@ -425,7 +452,16 @@ fun PianoKeyboardView(
                 )
             }
 
-            if (fingerNum != null) {
+            if (isSubtleHighlighted) {
+                drawRoundRect(
+                    color = SubtleHighlightColor,
+                    topLeft = Offset(rect.left, rect.top),
+                    size = Size(rect.width, rect.height - pressShift),
+                    cornerRadius = blackCorner
+                )
+            }
+
+            if (badgeText != null) {
                 val badgeRadius = (rect.width * 0.34f).coerceIn(7.dp.toPx(), 13.dp.toPx())
                 val cx = rect.left + rect.width * 0.5f
                 val cy = rect.top + rect.height - badgeRadius - 8.dp.toPx()
@@ -435,14 +471,32 @@ fun PianoKeyboardView(
                     center = Offset(cx, cy)
                 )
                 drawIntoCanvas { canvas ->
-                    fingerNumberPaint.textSize = badgeRadius * 1.25f
-                    val baselineOffset = (fingerNumberPaint.descent() + fingerNumberPaint.ascent()) / 2f
+                    badgePaint.textSize = badgeRadius * if (badgeText.length > 1) 0.95f else 1.25f
+                    val baselineOffset = (badgePaint.descent() + badgePaint.ascent()) / 2f
                     canvas.nativeCanvas.drawText(
-                        fingerNum.toString(),
+                        badgeText,
                         cx,
                         cy - baselineOffset,
-                        fingerNumberPaint
+                        badgePaint
                     )
+                }
+            }
+        }
+
+        // 4. Optional Left/Right Thumb Split Hairline Divider (e.g. Track 2 splitAfterMidi = 59)
+        if (splitAfterMidi != null) {
+            val splitStrokePx = 2.dp.toPx()
+            for (i in 0 until whites.lastIndex) {
+                val geom = whites[i]
+                if (geom.midi == splitAfterMidi) {
+                    val splitX = geom.rect.right
+                    drawLine(
+                        color = SplitDividerColor,
+                        start = Offset(splitX, topInset),
+                        end = Offset(splitX, h),
+                        strokeWidth = splitStrokePx
+                    )
+                    break
                 }
             }
         }
