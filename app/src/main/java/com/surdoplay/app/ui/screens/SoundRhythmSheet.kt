@@ -8,13 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -22,11 +22,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,25 +36,242 @@ import com.surdoplay.app.ui.components.AppleSwitch
 import com.surdoplay.app.ui.theme.SurdoColors
 
 /**
- * Screen 03: Sound & Rhythm Modal Sheet matching 03_sound_rhythm.jpg
- * Left column: INSTRUMENT SOUND (Grand Piano, Electric Piano, Stage Bass) + Auto by Song toggle.
- * Right column: AUTO RHYTHM (Off, Slow Ballad, Pop, Acoustic) + BPM stepper (- | 85 BPM | +).
+ * Dedicated Apple-minimalist modal sheet for Instrument Sound
+ * (Grand Piano, Electric Piano, Stage Bass + Auto by Song toggle).
+ * Opened exclusively when tapping the Instrument pill on the Play screen.
  */
 @Composable
-fun SoundRhythmSheet(
-    initialInstrument: InstrumentSound,
-    initialAutoBySong: Boolean,
-    initialRhythm: RhythmStyle,
-    initialBpm: Int,
-    onPreview: (InstrumentSound, RhythmStyle, Int) -> Unit,
+fun InstrumentSoundSheet(
+    selectedInstrument: InstrumentSound,
+    autoBySong: Boolean,
+    onSelectInstrument: (InstrumentSound) -> Unit,
+    onToggleAutoBySong: (Boolean) -> Unit,
     onCancel: () -> Unit,
-    onDone: (InstrumentSound, Boolean, RhythmStyle, Int) -> Unit
+    onDone: () -> Unit
 ) {
-    var selectedInstrument by remember { mutableStateOf(initialInstrument) }
-    var autoBySong by remember { mutableStateOf(initialAutoBySong) }
-    var selectedRhythm by remember { mutableStateOf(initialRhythm) }
-    var bpm by remember { mutableIntStateOf(initialBpm) }
+    AppleModalSheetContainer(
+        title = "Instrument Sound",
+        onBackdropDismiss = onDone,
+        onCancel = onCancel,
+        onDone = onDone
+    ) {
+        Text(
+            text = "INSTRUMENT SOUND",
+            color = SurdoColors.TextSecondary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 0.6.sp,
+            modifier = Modifier.padding(start = 10.dp, bottom = 6.dp)
+        )
 
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(SurdoColors.CardSurface)
+        ) {
+            InstrumentSound.entries.forEachIndexed { idx, sound ->
+                val isSelected = sound == selectedInstrument
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onSelectInstrument(sound) }
+                        .padding(horizontal = 16.dp, vertical = 13.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = sound.displayName,
+                        color = SurdoColors.TextPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                    )
+                    if (isSelected) {
+                        Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = "Selected",
+                            tint = SurdoColors.AppleBlue,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                if (idx < InstrumentSound.entries.lastIndex) {
+                    HorizontalDivider(
+                        color = SurdoColors.HairlineDivider,
+                        thickness = 0.5.dp,
+                        modifier = Modifier.padding(start = 16.dp)
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Auto by Song toggle card
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(SurdoColors.CardSurface)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Auto by Song",
+                color = SurdoColors.TextPrimary,
+                fontSize = 15.sp
+            )
+            AppleSwitch(
+                checked = autoBySong,
+                onCheckedChange = onToggleAutoBySong
+            )
+        }
+    }
+}
+
+/**
+ * Dedicated Apple-minimalist modal sheet for Auto Rhythm
+ * (Off, Slow Ballad, Pop, Acoustic + BPM stepper).
+ * Opened exclusively when tapping the Rhythm pill on the Play screen.
+ */
+@Composable
+fun AutoRhythmSheet(
+    selectedRhythm: RhythmStyle,
+    bpm: Int,
+    onSelectRhythm: (RhythmStyle) -> Unit,
+    onBpmChange: (Int) -> Unit,
+    onCancel: () -> Unit,
+    onDone: () -> Unit
+) {
+    AppleModalSheetContainer(
+        title = "Auto Rhythm",
+        onBackdropDismiss = onDone,
+        onCancel = onCancel,
+        onDone = onDone
+    ) {
+        Text(
+            text = "AUTO RHYTHM",
+            color = SurdoColors.TextSecondary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 0.6.sp,
+            modifier = Modifier.padding(start = 10.dp, bottom = 6.dp)
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(SurdoColors.CardSurface)
+        ) {
+            RhythmStyle.entries.forEachIndexed { idx, style ->
+                val isSelected = style == selectedRhythm
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onSelectRhythm(style) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = style.displayName,
+                        color = SurdoColors.TextPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                    )
+                    if (isSelected) {
+                        Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = "Selected",
+                            tint = SurdoColors.AppleBlue,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                if (idx < RhythmStyle.entries.lastIndex) {
+                    HorizontalDivider(
+                        color = SurdoColors.HairlineDivider,
+                        thickness = 0.5.dp,
+                        modifier = Modifier.padding(start = 16.dp)
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Centered Pill BPM Stepper (- | 85 BPM | +)
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(SurdoColors.ElevatedSurface)
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(50))
+                        .clickable { onBpmChange((bpm - 5).coerceAtLeast(40)) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "−",
+                        color = SurdoColors.TextPrimary,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(SurdoColors.CardSurface)
+                        .padding(horizontal = 18.dp, vertical = 7.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "$bpm BPM",
+                        color = SurdoColors.TextPrimary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(50))
+                        .clickable { onBpmChange((bpm + 5).coerceAtMost(200)) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "+",
+                        color = SurdoColors.TextPrimary,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppleModalSheetContainer(
+    title: String,
+    onBackdropDismiss: () -> Unit,
+    onCancel: () -> Unit,
+    onDone: () -> Unit,
+    content: @Composable () -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -66,14 +279,14 @@ fun SoundRhythmSheet(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = onCancel
+                onClick = onBackdropDismiss
             ),
         contentAlignment = Alignment.BottomCenter
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth(0.86f)
-                .fillMaxHeight(0.92f)
+                .fillMaxWidth(0.56f)
+                .wrapContentHeight()
                 .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                 .background(SurdoColors.SheetBackground)
                 .clickable(
@@ -81,7 +294,7 @@ fun SoundRhythmSheet(
                     indication = null,
                     onClick = {} // Swallow clicks inside sheet
                 )
-                .padding(horizontal = 24.dp, vertical = 10.dp)
+                .padding(horizontal = 24.dp, vertical = 12.dp)
         ) {
             // Drag indicator pill
             Box(
@@ -93,9 +306,9 @@ fun SoundRhythmSheet(
                     .background(Color(0xFF48484A))
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // Sheet Header: Cancel | Sound & Rhythm | Done
+            // Sheet Header: Cancel | Title | Done
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -111,7 +324,7 @@ fun SoundRhythmSheet(
                         .padding(horizontal = 6.dp, vertical = 4.dp)
                 )
                 Text(
-                    text = "Sound & Rhythm",
+                    text = title,
                     color = SurdoColors.TextPrimary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
@@ -123,225 +336,16 @@ fun SoundRhythmSheet(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable { onDone(selectedInstrument, autoBySong, selectedRhythm, bpm) }
+                        .clickable(onClick = onDone)
                         .padding(horizontal = 6.dp, vertical = 4.dp)
                 )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Two-column landscape layout matching 03_sound_rhythm.jpg
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                // LEFT COLUMN: INSTRUMENT SOUND + Auto by Song
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "INSTRUMENT SOUND",
-                        color = SurdoColors.TextSecondary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        letterSpacing = 0.6.sp,
-                        modifier = Modifier.padding(start = 10.dp, bottom = 6.dp)
-                    )
+            content()
 
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(SurdoColors.CardSurface)
-                    ) {
-                        InstrumentSound.entries.forEachIndexed { idx, sound ->
-                            val isSelected = sound == selectedInstrument
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        selectedInstrument = sound
-                                        onPreview(sound, selectedRhythm, bpm)
-                                    }
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = sound.displayName,
-                                    color = SurdoColors.TextPrimary,
-                                    fontSize = 14.sp,
-                                    fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal
-                                )
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Check,
-                                        contentDescription = "Selected",
-                                        tint = SurdoColors.AppleBlue,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                            if (idx < InstrumentSound.entries.lastIndex) {
-                                HorizontalDivider(
-                                    color = SurdoColors.HairlineDivider,
-                                    thickness = 0.5.dp,
-                                    modifier = Modifier.padding(start = 14.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Auto by Song toggle row card
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(SurdoColors.CardSurface)
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Auto by Song",
-                            color = SurdoColors.TextPrimary,
-                            fontSize = 14.sp
-                        )
-                        AppleSwitch(
-                            checked = autoBySong,
-                            onCheckedChange = { autoBySong = it }
-                        )
-                    }
-                }
-
-                // RIGHT COLUMN: AUTO RHYTHM + BPM Stepper
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "AUTO RHYTHM",
-                        color = SurdoColors.TextSecondary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        letterSpacing = 0.6.sp,
-                        modifier = Modifier
-                            .align(Alignment.Start)
-                            .padding(start = 10.dp, bottom = 6.dp)
-                    )
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(SurdoColors.CardSurface)
-                    ) {
-                        RhythmStyle.entries.forEachIndexed { idx, style ->
-                            val isSelected = style == selectedRhythm
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        selectedRhythm = style
-                                        onPreview(selectedInstrument, style, bpm)
-                                    }
-                                    .padding(horizontal = 14.dp, vertical = 11.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = style.displayName,
-                                    color = SurdoColors.TextPrimary,
-                                    fontSize = 14.sp,
-                                    fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal
-                                )
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Check,
-                                        contentDescription = "Selected",
-                                        tint = SurdoColors.PureWhite,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                            if (idx < RhythmStyle.entries.lastIndex) {
-                                HorizontalDivider(
-                                    color = SurdoColors.HairlineDivider,
-                                    thickness = 0.5.dp,
-                                    modifier = Modifier.padding(start = 14.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    // Centered Pill BPM Stepper (- | 85 BPM | +)
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(SurdoColors.ElevatedSurface)
-                            .padding(horizontal = 6.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(50))
-                                .clickable {
-                                    val next = (bpm - 5).coerceAtLeast(40)
-                                    bpm = next
-                                    onPreview(selectedInstrument, selectedRhythm, next)
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "−",
-                                color = SurdoColors.TextPrimary,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(SurdoColors.CardSurface)
-                                .padding(horizontal = 16.dp, vertical = 6.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "$bpm BPM",
-                                color = SurdoColors.TextPrimary,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(50))
-                                .clickable {
-                                    val next = (bpm + 5).coerceAtMost(200)
-                                    bpm = next
-                                    onPreview(selectedInstrument, selectedRhythm, next)
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "+",
-                                color = SurdoColors.TextPrimary,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-                }
-            }
+            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }

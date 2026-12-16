@@ -29,6 +29,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
 
+enum class PlaySheet {
+    NONE,
+    INSTRUMENT,
+    RHYTHM
+}
+
 sealed interface SurdoRoute {
     data class MainTab(val tab: AppTab) : SurdoRoute
     data object Settings : SurdoRoute
@@ -40,7 +46,7 @@ data class SurdoUiState(
     val route: SurdoRoute = SurdoRoute.MainTab(AppTab.HOME),
     val settings: UserSettings = UserSettings(),
     val scrollFraction: Float = 0.38f,
-    val isSoundRhythmSheetOpen: Boolean = false,
+    val activePlaySheet: PlaySheet = PlaySheet.NONE,
     val pressedMidiNotes: Set<Int> = emptySet(),
     val lessons: LessonsBundle = LessonsBundle(),
     val songs: SongsBundle = SongsBundle(),
@@ -62,6 +68,9 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
     private val _uiState = MutableStateFlow(SurdoUiState())
     val uiState: StateFlow<SurdoUiState> = _uiState.asStateFlow()
 
+    // Snapshot captured when opening a Play modal sheet so Cancel cleanly reverts
+    private var sheetSnapshotSettings: UserSettings? = null
+
     init {
         observeSettings()
         loadInitialContent()
@@ -69,9 +78,16 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun observeSettings() {
         viewModelScope.launch {
-            prefsRepo.settingsFlow.collect { settings ->
-                _uiState.update { it.copy(settings = settings) }
-                applyAudioSettings(settings)
+            prefsRepo.settingsFlow.collect { persisted ->
+                // Guard: never let persisted rhythm auto-play when outside the Play screen
+                val route = _uiState.value.route
+                val effectiveSettings = if (route != SurdoRoute.MainTab(AppTab.PLAY)) {
+                    persisted.copy(rhythmStyle = RhythmStyle.OFF)
+                } else {
+                    persisted
+                }
+                _uiState.update { it.copy(settings = effectiveSettings) }
+                applyAudioSettings(effectiveSettings)
             }
         }
     }
@@ -111,11 +127,18 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun startAudioEngine() {
         audioEngine.start()
-        applyAudioSettings(_uiState.value.settings)
+        val current = _uiState.value.settings
+        val safeSettings = if (_uiState.value.route != SurdoRoute.MainTab(AppTab.PLAY)) {
+            current.copy(rhythmStyle = RhythmStyle.OFF)
+        } else {
+            current
+        }
+        applyAudioSettings(safeSettings)
     }
 
     fun stopAudioEngine() {
         audioEngine.allNotesOff()
+        audioEngine.setRhythmStyle(RhythmStyle.OFF)
         audioEngine.stop()
         _uiState.update { it.copy(pressedMidiNotes = emptySet()) }
     }
@@ -136,15 +159,38 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
         _uiState.update { it.copy(pressedMidiNotes = emptySet()) }
     }
 
+    /**
+     * Immediately stops all active notes AND Auto Rhythm so audio never keeps playing
+     * when navigating back or switching away from Play / Upload & Scan screens.
+     */
+    fun stopAllAudioAndRhythm() {
+        audioEngine.allNotesOff()
+        audioEngine.setRhythmStyle(RhythmStyle.OFF)
+        val wasRhythmOn = _uiState.value.settings.rhythmStyle != RhythmStyle.OFF
+        _uiState.update { state ->
+            state.copy(
+                pressedMidiNotes = emptySet(),
+                settings = state.settings.copy(rhythmStyle = RhythmStyle.OFF)
+            )
+        }
+        if (wasRhythmOn) {
+            viewModelScope.launch {
+                prefsRepo.updateSettings { it.copy(rhythmStyle = RhythmStyle.OFF) }
+            }
+        }
+    }
+
     // --- Navigation ---
     fun selectTab(tab: AppTab) {
-        releaseAllKeys()
-        _uiState.update { it.copy(route = SurdoRoute.MainTab(tab), isSoundRhythmSheetOpen = false) }
+        stopAllAudioAndRhythm()
+        sheetSnapshotSettings = null
+        _uiState.update { it.copy(route = SurdoRoute.MainTab(tab), activePlaySheet = PlaySheet.NONE) }
     }
 
     fun openSettings() {
-        releaseAllKeys()
-        _uiState.update { it.copy(route = SurdoRoute.Settings, isSoundRhythmSheetOpen = false) }
+        stopAllAudioAndRhythm()
+        sheetSnapshotSettings = null
+        _uiState.update { it.copy(route = SurdoRoute.Settings, activePlaySheet = PlaySheet.NONE) }
     }
 
     fun closeSettingsToPlay() {
@@ -152,18 +198,18 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun openFingerGuide(stepIndex: Int = 1) {
-        releaseAllKeys()
+        stopAllAudioAndRhythm()
         val maxIdx = (_uiState.value.lessons.fingerGuideSteps.size - 1).coerceAtLeast(0)
         _uiState.update { it.copy(route = SurdoRoute.FingerGuide(stepIndex.coerceIn(0, maxIdx))) }
     }
 
     fun closeFingerGuide() {
-        releaseAllKeys()
+        stopAllAudioAndRhythm()
         _uiState.update { it.copy(route = SurdoRoute.MainTab(AppTab.LESSONS)) }
     }
 
     fun openUploadScan(song: SongItem? = null) {
-        releaseAllKeys()
+        stopAllAudioAndRhythm()
         val chosen = song ?: _uiState.value.songs.songs.firstOrNull { it.isUploaded }
             ?: _uiState.value.songs.songs.firstOrNull()
         if (song != null && _uiState.value.settings.autoBySong) {
@@ -178,7 +224,7 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun closeUploadScan() {
-        releaseAllKeys()
+        stopAllAudioAndRhythm()
         _uiState.update { it.copy(route = SurdoRoute.MainTab(AppTab.LIBRARY)) }
     }
 
@@ -224,16 +270,20 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
 
     // --- Keyboard Size & Octave Viewport ---
     fun selectKeyboardSize(size: KeyboardSize) {
-        viewModelScope.launch {
-            prefsRepo.updateSettings { it.copy(keyboardSize = size) }
-        }
-        // Center near C3..C5
         val defaultFraction = when (size) {
             KeyboardSize.KEYS_25 -> 0.0f
             KeyboardSize.KEYS_49 -> 0.42f
             KeyboardSize.KEYS_61 -> 0.32f
         }
-        _uiState.update { it.copy(scrollFraction = defaultFraction) }
+        _uiState.update {
+            it.copy(
+                settings = it.settings.copy(keyboardSize = size),
+                scrollFraction = defaultFraction
+            )
+        }
+        viewModelScope.launch {
+            prefsRepo.updateSettings { it.copy(keyboardSize = size) }
+        }
     }
 
     fun updateScrollFraction(fraction: Float) {
@@ -256,50 +306,116 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
         updateScrollFraction(state.scrollFraction + direction * step)
     }
 
-    // --- Sound & Rhythm Sheet ---
-    fun setSoundRhythmSheetOpen(open: Boolean) {
-        _uiState.update { it.copy(isSoundRhythmSheetOpen = open) }
+    // --- Separate Play Modal Sheets (Instrument Sound vs Auto Rhythm) ---
+    fun openPlaySheet(sheet: PlaySheet) {
+        sheetSnapshotSettings = _uiState.value.settings
+        _uiState.update { it.copy(activePlaySheet = sheet) }
     }
 
-    fun previewSoundAndRhythm(instrument: InstrumentSound, rhythmStyle: RhythmStyle, bpm: Int) {
+    fun dismissPlaySheetKeepChanges() {
+        sheetSnapshotSettings = null
+        _uiState.update { it.copy(activePlaySheet = PlaySheet.NONE) }
+    }
+
+    fun cancelPlaySheet() {
+        val snapshot = sheetSnapshotSettings
+        sheetSnapshotSettings = null
+        if (snapshot != null) {
+            _uiState.update {
+                it.copy(
+                    settings = snapshot,
+                    activePlaySheet = PlaySheet.NONE
+                )
+            }
+            applyAudioSettings(snapshot)
+            viewModelScope.launch {
+                prefsRepo.updateSettings {
+                    it.copy(
+                        instrument = snapshot.instrument,
+                        autoBySong = snapshot.autoBySong,
+                        rhythmStyle = snapshot.rhythmStyle,
+                        bpm = snapshot.bpm
+                    )
+                }
+            }
+        } else {
+            _uiState.update { it.copy(activePlaySheet = PlaySheet.NONE) }
+        }
+    }
+
+    /**
+     * Immediately applies manual instrument selection to UI state, C++ Oboe engine,
+     * and DataStore, disabling Auto by Song so it never snaps back to Grand Piano.
+     */
+    fun selectInstrumentManually(instrument: InstrumentSound) {
         audioEngine.setInstrument(instrument)
-        audioEngine.setRhythmStyle(rhythmStyle)
-        audioEngine.setBpm(bpm)
-    }
-
-    fun saveSoundAndRhythm(
-        instrument: InstrumentSound,
-        autoBySong: Boolean,
-        rhythmStyle: RhythmStyle,
-        bpm: Int
-    ) {
+        _uiState.update { state ->
+            state.copy(
+                settings = state.settings.copy(
+                    instrument = instrument,
+                    autoBySong = false
+                )
+            )
+        }
         viewModelScope.launch {
             prefsRepo.updateSettings {
                 it.copy(
                     instrument = instrument,
-                    autoBySong = autoBySong,
-                    rhythmStyle = rhythmStyle,
-                    bpm = bpm.coerceIn(40, 200)
+                    autoBySong = false
                 )
             }
         }
-        _uiState.update { it.copy(isSoundRhythmSheetOpen = false) }
     }
 
-    fun cancelSoundAndRhythmSheet() {
-        applyAudioSettings(_uiState.value.settings)
-        _uiState.update { it.copy(isSoundRhythmSheetOpen = false) }
+    fun setAutoBySong(enabled: Boolean) {
+        _uiState.update { state ->
+            state.copy(settings = state.settings.copy(autoBySong = enabled))
+        }
+        viewModelScope.launch {
+            prefsRepo.updateSettings { it.copy(autoBySong = enabled) }
+        }
+    }
+
+    fun selectRhythmStyle(rhythmStyle: RhythmStyle) {
+        audioEngine.setRhythmStyle(rhythmStyle)
+        _uiState.update { state ->
+            state.copy(settings = state.settings.copy(rhythmStyle = rhythmStyle))
+        }
+        viewModelScope.launch {
+            prefsRepo.updateSettings { it.copy(rhythmStyle = rhythmStyle) }
+        }
+    }
+
+    fun setBpm(bpm: Int) {
+        val clamped = bpm.coerceIn(40, 200)
+        audioEngine.setBpm(clamped)
+        _uiState.update { state ->
+            state.copy(settings = state.settings.copy(bpm = clamped))
+        }
+        viewModelScope.launch {
+            prefsRepo.updateSettings { it.copy(bpm = clamped) }
+        }
     }
 
     private fun applyAutoSongSettings(song: SongItem) {
         val instrument = InstrumentSound.fromName(song.recommendedInstrument)
-        val rhythm = RhythmStyle.fromName(song.recommendedRhythm)
+        val songBpm = song.bpm.coerceIn(40, 200)
+        // Update instrument & BPM only (never auto-start background drum rhythm)
+        audioEngine.setInstrument(instrument)
+        audioEngine.setBpm(songBpm)
+        _uiState.update { state ->
+            state.copy(
+                settings = state.settings.copy(
+                    instrument = instrument,
+                    bpm = songBpm
+                )
+            )
+        }
         viewModelScope.launch {
             prefsRepo.updateSettings {
                 it.copy(
                     instrument = instrument,
-                    rhythmStyle = rhythm,
-                    bpm = song.bpm.coerceIn(40, 200)
+                    bpm = songBpm
                 )
             }
         }

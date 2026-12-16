@@ -39,6 +39,11 @@ class MainActivity : ComponentActivity() {
         viewModel.startAudioEngine()
     }
 
+    override fun onResume() {
+        super.onResume()
+        configureImmersiveLandscape()
+    }
+
     override fun onStop() {
         super.onStop()
         viewModel.stopAudioEngine()
@@ -56,6 +61,6 @@ class MainActivity : ComponentActivity() {
         val controller = WindowInsetsControllerCompat(window, window.decorView)
         controller.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        controller.hide(WindowInsetsCompat.Type.navigationBars())
+        controller.hide(WindowInsetsCompat.Type.systemBars())
     }
 }

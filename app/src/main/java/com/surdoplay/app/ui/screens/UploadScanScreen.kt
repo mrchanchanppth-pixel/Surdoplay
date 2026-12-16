@@ -29,6 +29,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -69,6 +70,7 @@ fun UploadScanScreen(
     onDismissBanner: () -> Unit,
     onNoteOn: (Int) -> Unit,
     onNoteOff: (Int) -> Unit,
+    onStopAllAudio: () -> Unit,
     onBack: () -> Unit
 ) {
     val activeSong = song ?: SongItem(
@@ -91,6 +93,14 @@ fun UploadScanScreen(
     var playbackSpeed by remember { mutableFloatStateOf(1.0f) }
     var currentBeat by remember(activeSong.id) { mutableFloatStateOf(0.4f) }
 
+    // Immediately pause playback and silence any active notes/rhythm when leaving this screen
+    DisposableEffect(Unit) {
+        onDispose {
+            isPlaying = false
+            onStopAllAudio()
+        }
+    }
+
     val loopBeats = remember(activeSong) {
         val maxEnd = activeSong.events.maxOfOrNull { it.beat + it.durationBeats } ?: 16f
         maxOf(16f, maxEnd + 2f)
@@ -107,11 +117,35 @@ fun UploadScanScreen(
 
     // Smooth 60fps falling-note animation clock when playing
     LaunchedEffect(isPlaying, playbackSpeed, activeSong.bpm, loopBeats) {
-        if (!isPlaying) return@LaunchedEffect
+        if (!isPlaying) {
+            onStopAllAudio()
+            return@LaunchedEffect
+        }
         val beatsPerSecond = (activeSong.bpm / 60f) * playbackSpeed
-        while (isPlaying) {
-            delay(16L)
-            currentBeat = (currentBeat + beatsPerSecond * 0.016f) % loopBeats
+        var lastTriggeredBeat = -1f
+        var activePreviewNotes = emptyList<Int>()
+        try {
+            while (isPlaying) {
+                delay(16L)
+                val prevBeat = currentBeat
+                val nextBeat = (currentBeat + beatsPerSecond * 0.016f) % loopBeats
+                currentBeat = nextBeat
+
+                // Trigger chord preview notes cleanly as playhead crosses an event start
+                activeSong.events.forEach { ev ->
+                    val crossed = (prevBeat <= ev.beat && nextBeat >= ev.beat) ||
+                        (nextBeat < prevBeat && ev.beat == 0f)
+                    if (crossed && lastTriggeredBeat != ev.beat) {
+                        activePreviewNotes.forEach { oldMidi -> onNoteOff(oldMidi) }
+                        lastTriggeredBeat = ev.beat
+                        activePreviewNotes = ev.midiNotes
+                        ev.midiNotes.forEach { midi -> onNoteOn(midi) }
+                    }
+                }
+            }
+        } finally {
+            activePreviewNotes.forEach { oldMidi -> onNoteOff(oldMidi) }
+            onStopAllAudio()
         }
     }
 
@@ -154,7 +188,11 @@ fun UploadScanScreen(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClick = onBack),
+                    .clickable {
+                        isPlaying = false
+                        onStopAllAudio()
+                        onBack()
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

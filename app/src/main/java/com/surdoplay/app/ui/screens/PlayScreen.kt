@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,35 +33,49 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.surdoplay.app.data.model.InstrumentSound
 import com.surdoplay.app.data.model.PianoMath
 import com.surdoplay.app.data.model.RhythmStyle
 import com.surdoplay.app.data.model.UserSettings
 import com.surdoplay.app.ui.components.MiniOctaveSlider
 import com.surdoplay.app.ui.components.PianoKeyboardView
 import com.surdoplay.app.ui.theme.SurdoColors
+import com.surdoplay.app.viewmodel.PlaySheet
 
 /**
  * Screen 02: Play Screen matching 02_play_piano.jpg
- * Slim top bar (~26-28% height) with Instrument pill, Rhythm pill, Settings gear, and Mini-Keyboard Octave Slider.
- * Bottom 72% realistic multi-touch piano keyboard (supports 1-row, 2-row, zoom, fit-all, Do Re Mi / C D E labels).
+ * Slim top bar (~24-26% height) with separate Instrument Sound pill & Rhythm pill, Settings gear, and Mini-Keyboard Octave Slider.
+ * Bottom 74% realistic multi-touch piano keyboard.
  */
 @Composable
 fun PlayScreen(
     settings: UserSettings,
     scrollFraction: Float,
     pressedMidiNotes: Set<Int>,
-    isSoundRhythmSheetOpen: Boolean,
+    activePlaySheet: PlaySheet,
     onBackHome: () -> Unit,
-    onOpenSoundRhythm: () -> Unit,
+    onOpenInstrumentSheet: () -> Unit,
+    onOpenRhythmSheet: () -> Unit,
     onOpenSettings: () -> Unit,
     onScrollFractionChange: (Float) -> Unit,
     onShiftOctave: (Int) -> Unit,
     onNoteOn: (Int) -> Unit,
     onNoteOff: (Int) -> Unit,
-    onPreviewSoundRhythm: (com.surdoplay.app.data.model.InstrumentSound, RhythmStyle, Int) -> Unit,
-    onSaveSoundRhythm: (com.surdoplay.app.data.model.InstrumentSound, Boolean, RhythmStyle, Int) -> Unit,
-    onCancelSoundRhythm: () -> Unit
+    onStopAllAudio: () -> Unit,
+    onSelectInstrument: (InstrumentSound) -> Unit,
+    onToggleAutoBySong: (Boolean) -> Unit,
+    onSelectRhythm: (RhythmStyle) -> Unit,
+    onBpmChange: (Int) -> Unit,
+    onCancelSheet: () -> Unit,
+    onDoneSheet: () -> Unit
 ) {
+    // Guarantee notes & Auto Rhythm stop immediately whenever PlayScreen leaves composition
+    DisposableEffect(Unit) {
+        onDispose {
+            onStopAllAudio()
+        }
+    }
+
     val allWhiteNotes = remember(settings.keyboardSize) {
         PianoMath.whiteKeysInRange(settings.keyboardSize.startMidi, settings.keyboardSize.endMidi)
     }
@@ -91,12 +106,12 @@ fun PlayScreen(
             .background(SurdoColors.OledBlack)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Slim Top Control Bar (~26% height, leaving 74% for the realistic piano keyboard)
+            // Slim Top Control Bar (~25% height, leaving 75% for the realistic piano keyboard)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(0.26f)
-                    .padding(horizontal = 18.dp, vertical = 6.dp),
+                    .weight(0.25f)
+                    .padding(horizontal = 20.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -105,7 +120,7 @@ fun PlayScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Minimalist back button to switch tabs/Home cleanly
+                    // Minimalist back button to return to Home cleanly
                     Box(
                         modifier = Modifier
                             .size(38.dp)
@@ -123,14 +138,18 @@ fun PlayScreen(
                         )
                     }
 
-                    // Instrument selector pill ("Grand Piano v")
+                    // Instrument selector pill -> opens dedicated InstrumentSoundSheet
                     Row(
                         modifier = Modifier
                             .height(38.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .background(SurdoColors.CardSurface)
-                            .border(0.75.dp, SurdoColors.SubtleBorder, RoundedCornerShape(10.dp))
-                            .clickable(onClick = onOpenSoundRhythm)
+                            .border(
+                                width = 0.75.dp,
+                                color = if (activePlaySheet == PlaySheet.INSTRUMENT) SurdoColors.AppleBlue else SurdoColors.SubtleBorder,
+                                shape = RoundedCornerShape(10.dp)
+                            )
+                            .clickable(onClick = onOpenInstrumentSheet)
                             .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -155,7 +174,7 @@ fun PlayScreen(
                         )
                     }
 
-                    // Rhythm pill
+                    // Rhythm pill -> opens dedicated AutoRhythmSheet
                     val isRhythmOn = settings.rhythmStyle != RhythmStyle.OFF
                     Row(
                         modifier = Modifier
@@ -164,10 +183,10 @@ fun PlayScreen(
                             .background(SurdoColors.CardSurface)
                             .border(
                                 width = 0.75.dp,
-                                color = if (isRhythmOn) SurdoColors.AppleBlue else SurdoColors.SubtleBorder,
+                                color = if (isRhythmOn || activePlaySheet == PlaySheet.RHYTHM) SurdoColors.AppleBlue else SurdoColors.SubtleBorder,
                                 shape = RoundedCornerShape(10.dp)
                             )
-                            .clickable(onClick = onOpenSoundRhythm)
+                            .clickable(onClick = onOpenRhythmSheet)
                             .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -180,7 +199,7 @@ fun PlayScreen(
                         )
                         Text(
                             text = if (isRhythmOn) "${settings.rhythmStyle.displayName} • ${settings.bpm}" else "Rhythm",
-                            color = if (isRhythmOn) SurdoColors.TextPrimary else SurdoColors.TextPrimary,
+                            color = SurdoColors.TextPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -226,11 +245,11 @@ fun PlayScreen(
                 )
             }
 
-            // Bottom ~74% Interactive Realistic Multi-Touch Piano Keyboard
+            // Bottom ~75% Interactive Realistic Multi-Touch Piano Keyboard
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(0.74f)
+                    .weight(0.75f)
             ) {
                 if (!settings.twoRowMode) {
                     PianoKeyboardView(
@@ -244,7 +263,6 @@ fun PlayScreen(
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {
-                    // 2-Row Mode: split full selected keyboard range into upper & lower playable decks
                     val midpoint = (allWhiteNotes.size / 2).coerceAtLeast(1)
                     val upperRow = allWhiteNotes.subList(midpoint, allWhiteNotes.size)
                     val lowerRow = allWhiteNotes.subList(0, midpoint)
@@ -278,17 +296,27 @@ fun PlayScreen(
             }
         }
 
-        // Modal Sheet 03: Sound & Rhythm Sheet
-        if (isSoundRhythmSheetOpen) {
-            SoundRhythmSheet(
-                initialInstrument = settings.instrument,
-                initialAutoBySong = settings.autoBySong,
-                initialRhythm = settings.rhythmStyle,
-                initialBpm = settings.bpm,
-                onPreview = onPreviewSoundRhythm,
-                onCancel = onCancelSoundRhythm,
-                onDone = onSaveSoundRhythm
+        // Separate Apple-style modal sheets for Instrument Sound vs Auto Rhythm
+        when (activePlaySheet) {
+            PlaySheet.INSTRUMENT -> InstrumentSoundSheet(
+                selectedInstrument = settings.instrument,
+                autoBySong = settings.autoBySong,
+                onSelectInstrument = onSelectInstrument,
+                onToggleAutoBySong = onToggleAutoBySong,
+                onCancel = onCancelSheet,
+                onDone = onDoneSheet
             )
+
+            PlaySheet.RHYTHM -> AutoRhythmSheet(
+                selectedRhythm = settings.rhythmStyle,
+                bpm = settings.bpm,
+                onSelectRhythm = onSelectRhythm,
+                onBpmChange = onBpmChange,
+                onCancel = onCancelSheet,
+                onDone = onDoneSheet
+            )
+
+            PlaySheet.NONE -> Unit
         }
     }
 }

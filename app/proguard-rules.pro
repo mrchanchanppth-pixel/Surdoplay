@@ -6,6 +6,12 @@
     native <methods>;
 }
 
+# Keep enum names used for DataStore persistence & JSON mapping
+-keepclassmembers enum com.surdoplay.app.data.model.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
 # Keep Kotlinx Serialization generated classes
 -keepattributes RuntimeVisibleAnnotations,AnnotationDefault
 -dontnote kotlinx.serialization.AnnotationsKt

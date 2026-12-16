@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -20,6 +19,7 @@ import com.surdoplay.app.ui.screens.SettingsScreen
 import com.surdoplay.app.ui.screens.SongLibraryScreen
 import com.surdoplay.app.ui.screens.UploadScanScreen
 import com.surdoplay.app.ui.theme.SurdoColors
+import com.surdoplay.app.viewmodel.PlaySheet
 import com.surdoplay.app.viewmodel.SurdoRoute
 import com.surdoplay.app.viewmodel.SurdoplayViewModel
 
@@ -28,9 +28,9 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Handle system back gesture gracefully across sheets and sub-screens
-    BackHandler(enabled = state.isSoundRhythmSheetOpen || state.route != SurdoRoute.MainTab(AppTab.HOME)) {
+    BackHandler(enabled = state.activePlaySheet != PlaySheet.NONE || state.route != SurdoRoute.MainTab(AppTab.HOME)) {
         when {
-            state.isSoundRhythmSheetOpen -> viewModel.cancelSoundAndRhythmSheet()
+            state.activePlaySheet != PlaySheet.NONE -> viewModel.cancelPlaySheet()
             state.route is SurdoRoute.Settings -> viewModel.closeSettingsToPlay()
             state.route is SurdoRoute.FingerGuide -> viewModel.closeFingerGuide()
             state.route is SurdoRoute.UploadScan -> viewModel.closeUploadScan()
@@ -38,11 +38,11 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
         }
     }
 
+    // True edge-to-edge fullscreen OLED black container (status & nav bars hidden in MainActivity)
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(SurdoColors.OledBlack)
-            .safeDrawingPadding()
     ) {
         Crossfade(
             targetState = state.route,
@@ -63,17 +63,22 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
                             settings = state.settings,
                             scrollFraction = state.scrollFraction,
                             pressedMidiNotes = state.pressedMidiNotes,
-                            isSoundRhythmSheetOpen = state.isSoundRhythmSheetOpen,
+                            activePlaySheet = state.activePlaySheet,
                             onBackHome = { viewModel.selectTab(AppTab.HOME) },
-                            onOpenSoundRhythm = { viewModel.setSoundRhythmSheetOpen(true) },
+                            onOpenInstrumentSheet = { viewModel.openPlaySheet(PlaySheet.INSTRUMENT) },
+                            onOpenRhythmSheet = { viewModel.openPlaySheet(PlaySheet.RHYTHM) },
                             onOpenSettings = viewModel::openSettings,
                             onScrollFractionChange = viewModel::updateScrollFraction,
                             onShiftOctave = viewModel::shiftOctave,
                             onNoteOn = viewModel::onKeyPressed,
                             onNoteOff = viewModel::onKeyReleased,
-                            onPreviewSoundRhythm = viewModel::previewSoundAndRhythm,
-                            onSaveSoundRhythm = viewModel::saveSoundAndRhythm,
-                            onCancelSoundRhythm = viewModel::cancelSoundAndRhythmSheet
+                            onStopAllAudio = viewModel::stopAllAudioAndRhythm,
+                            onSelectInstrument = viewModel::selectInstrumentManually,
+                            onToggleAutoBySong = viewModel::setAutoBySong,
+                            onSelectRhythm = viewModel::selectRhythmStyle,
+                            onBpmChange = viewModel::setBpm,
+                            onCancelSheet = viewModel::cancelPlaySheet,
+                            onDoneSheet = viewModel::dismissPlaySheetKeepChanges
                         )
 
                         AppTab.LESSONS -> LessonsRoadmapScreen(
@@ -127,6 +132,7 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
                     onDismissBanner = viewModel::clearStatusBanner,
                     onNoteOn = viewModel::onKeyPressed,
                     onNoteOff = viewModel::onKeyReleased,
+                    onStopAllAudio = viewModel::stopAllAudioAndRhythm,
                     onBack = viewModel::closeUploadScan
                 )
             }
