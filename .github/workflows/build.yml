@@ -113,13 +113,13 @@ jobs:
             unzip -l "$REL_APK" | grep "assets/nmp.tflite"
             APK_SIZE=$(du -h "$REL_APK" | cut -f1)
             echo "publish_apk=$REL_APK" >> "$GITHUB_OUTPUT"
-            echo "release_note=Signed R8-optimized arm64-v8a release APK (v${VER}, ${APK_SIZE}) with native Oboe low-latency audio & Hybrid DSP + Spotify Basic Pitch AI scanner." >> "$GITHUB_OUTPUT"
+            echo "release_note=Surdoplay v${VER} — Download \`Surdoplay-${VER}-arm64-v8a-release.apk\` (${APK_SIZE}) below." >> "$GITHUB_OUTPUT"
           else
             echo "Verifying native arm64-v8a Oboe library inside debug APK..."
             unzip -l "$DBG_APK" | grep "lib/arm64-v8a/libsurdoplay_audio.so"
             APK_SIZE=$(du -h "$DBG_APK" | cut -f1)
             echo "publish_apk=$DBG_APK" >> "$GITHUB_OUTPUT"
-            echo "release_note=Installable arm64-v8a debug APK (v${VER}, ${APK_SIZE}). Add the 4 signing secrets in Repository Settings -> Secrets -> Actions to publish signed release APKs." >> "$GITHUB_OUTPUT"
+            echo "release_note=Surdoplay v${VER} — Download \`Surdoplay-${VER}-arm64-v8a-debug.apk\` (${APK_SIZE}) below." >> "$GITHUB_OUTPUT"
           fi
           ls -lh dist/
 

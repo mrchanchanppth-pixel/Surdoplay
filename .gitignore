@@ -12,6 +12,7 @@ bin/
 gen/
 out/
 release/
+dist/
 
 # Gradle & Kotlin files
 .gradle/
@@ -28,6 +29,12 @@ local.properties
 *.keystore
 *.p12
 keystore.properties
+*secret*.txt
+*base64*.txt
+
+# Temporary & log files
+*.tmp
+*.log
 
 # IntelliJ / Android Studio
 *.iml
