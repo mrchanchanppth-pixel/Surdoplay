@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.surdoplay.app.data.model.AppLanguage
 import com.surdoplay.app.data.model.InstrumentSound
 import com.surdoplay.app.data.model.KeyboardSize
 import com.surdoplay.app.data.model.LessonProgress
@@ -39,6 +40,9 @@ class UserPreferencesRepository(private val context: Context) {
         val REVERB = floatPreferencesKey("reverb")
         val VOLUME = floatPreferencesKey("volume")
         val SHOW_HAND_OVERLAY = booleanPreferencesKey("show_hand_overlay")
+        val LANGUAGE = stringPreferencesKey("language")
+        val KEEP_SCREEN_AWAKE = booleanPreferencesKey("keep_screen_awake")
+        val DAILY_REMINDER_ENABLED = booleanPreferencesKey("daily_reminder_enabled")
 
         // Stage 2 Duolingo-style Lesson Progress & Daily Streak
         val COMPLETED_EXERCISE_IDS = stringSetPreferencesKey("completed_exercise_ids")
@@ -61,7 +65,10 @@ class UserPreferencesRepository(private val context: Context) {
             bass = (prefs[Keys.BASS] ?: 0.62f).coerceIn(0f, 1f),
             reverb = (prefs[Keys.REVERB] ?: 0.45f).coerceIn(0f, 1f),
             volume = (prefs[Keys.VOLUME] ?: 0.78f).coerceIn(0f, 1f),
-            showHandOverlay = prefs[Keys.SHOW_HAND_OVERLAY] ?: true
+            showHandOverlay = prefs[Keys.SHOW_HAND_OVERLAY] ?: true,
+            language = AppLanguage.fromName(prefs[Keys.LANGUAGE] ?: AppLanguage.ENGLISH.name),
+            keepScreenAwake = prefs[Keys.KEEP_SCREEN_AWAKE] ?: true,
+            dailyReminderEnabled = prefs[Keys.DAILY_REMINDER_ENABLED] ?: false
         )
     }
 
@@ -89,7 +96,10 @@ class UserPreferencesRepository(private val context: Context) {
                 bass = prefs[Keys.BASS] ?: 0.62f,
                 reverb = prefs[Keys.REVERB] ?: 0.45f,
                 volume = prefs[Keys.VOLUME] ?: 0.78f,
-                showHandOverlay = prefs[Keys.SHOW_HAND_OVERLAY] ?: true
+                showHandOverlay = prefs[Keys.SHOW_HAND_OVERLAY] ?: true,
+                language = AppLanguage.fromName(prefs[Keys.LANGUAGE] ?: AppLanguage.ENGLISH.name),
+                keepScreenAwake = prefs[Keys.KEEP_SCREEN_AWAKE] ?: true,
+                dailyReminderEnabled = prefs[Keys.DAILY_REMINDER_ENABLED] ?: false
             )
             val updated = transform(current)
             prefs[Keys.KEYBOARD_SIZE] = updated.keyboardSize.keyCount
@@ -105,6 +115,18 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.REVERB] = updated.reverb.coerceIn(0f, 1f)
             prefs[Keys.VOLUME] = updated.volume.coerceIn(0f, 1f)
             prefs[Keys.SHOW_HAND_OVERLAY] = updated.showHandOverlay
+            prefs[Keys.LANGUAGE] = updated.language.name
+            prefs[Keys.KEEP_SCREEN_AWAKE] = updated.keepScreenAwake
+            prefs[Keys.DAILY_REMINDER_ENABLED] = updated.dailyReminderEnabled
+        }
+    }
+
+    suspend fun resetLessonProgress() {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.COMPLETED_EXERCISE_IDS] = emptySet()
+            prefs[Keys.COMPLETED_STEP_IDS] = emptySet()
+            prefs[Keys.STREAK_DAYS] = 0
+            prefs[Keys.LAST_PRACTICE_EPOCH_DAY] = 0L
         }
     }
 

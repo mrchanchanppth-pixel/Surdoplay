@@ -41,9 +41,11 @@ private class KeyLayoutCache {
     var whitePressedBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.WhiteKeyPressedTop, SurdoColors.WhiteKeyPressedBottom))
     var whiteHighlightBrush: Brush = Brush.verticalGradient(listOf(Color(0xFF158BFF), SurdoColors.AppleBlue))
     var whiteHighlightPressedBrush: Brush = Brush.verticalGradient(listOf(Color(0xFF006AE0), Color(0xFF0A84FF)))
+    var whiteErrorBrush: Brush = Brush.verticalGradient(listOf(Color(0xFFFF453A), SurdoColors.AppleRed))
     var blackIdleBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.BlackKeyTop, SurdoColors.BlackKeyBottom))
     var blackPressedBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.BlackKeyPressedTop, SurdoColors.BlackKeyPressedBottom))
     var blackHighlightBrush: Brush = Brush.verticalGradient(listOf(Color(0xFF0A84FF), Color(0xFF005EC2)))
+    var blackErrorBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.AppleRed, Color(0xFFC91C14)))
     var shadowIdleBrush: Brush = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.14f), Color.Transparent))
     var shadowPressedBrush: Brush = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.28f), Color.Transparent))
     var specularIdleBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.BlackKeySpecular.copy(alpha = 0.55f), Color.Transparent))
@@ -108,6 +110,11 @@ private class KeyLayoutCache {
             startY = topInset,
             endY = h
         )
+        whiteErrorBrush = Brush.verticalGradient(
+            colors = listOf(Color(0xFFFF453A), SurdoColors.AppleRed),
+            startY = topInset,
+            endY = h
+        )
         blackIdleBrush = Brush.verticalGradient(
             colors = listOf(SurdoColors.BlackKeyTop, SurdoColors.BlackKeyBottom),
             startY = topInset,
@@ -120,6 +127,11 @@ private class KeyLayoutCache {
         )
         blackHighlightBrush = Brush.verticalGradient(
             colors = listOf(Color(0xFF0A84FF), Color(0xFF005EC2)),
+            startY = topInset,
+            endY = topInset + blackHeight
+        )
+        blackErrorBrush = Brush.verticalGradient(
+            colors = listOf(SurdoColors.AppleRed, Color(0xFFC91C14)),
             startY = topInset,
             endY = topInset + blackHeight
         )
@@ -154,6 +166,7 @@ fun PianoKeyboardView(
     showLabels: Boolean = true,
     useDoReMiLabels: Boolean = false,
     highlightedNotes: Map<Int, Int?> = emptyMap(),
+    errorNotesProvider: () -> Set<Int> = { emptySet() },
     showFeltStrip: Boolean = true
 ) {
     val currentWhiteNotes by rememberUpdatedState(visibleWhiteMidiNotes)
@@ -241,8 +254,9 @@ fun PianoKeyboardView(
         val whites = layoutCache.whites
         if (whites.isEmpty()) return@Canvas
 
-        // Deferred state read in Draw phase: pressing/releasing keys skips composition & layout!
+        // Deferred state reads in Draw phase: pressing/releasing or flashing errors skips composition & layout!
         val pressedMidiNotes = pressedMidiNotesProvider()
+        val errorMidiNotes = errorNotesProvider()
         val blacks = layoutCache.blacks
         val topInset = layoutCache.topInset
 
@@ -277,6 +291,7 @@ fun PianoKeyboardView(
             val midi = geom.midi
             val rect = geom.rect
             val isPressed = midi in pressedMidiNotes
+            val isError = midi in errorMidiNotes
             val isHighlighted = midi in highlightedNotes
             val fingerNum = highlightedNotes[midi]
 
@@ -286,6 +301,7 @@ fun PianoKeyboardView(
             val keyHeight = rect.height - bottomPad
 
             val keyBrush = when {
+                isError -> layoutCache.whiteErrorBrush
                 isHighlighted && isPressed -> layoutCache.whiteHighlightPressedBrush
                 isHighlighted -> layoutCache.whiteHighlightBrush
                 isPressed -> layoutCache.whitePressedBrush
@@ -372,6 +388,7 @@ fun PianoKeyboardView(
             val midi = geom.midi
             val rect = geom.rect
             val isPressed = midi in pressedMidiNotes
+            val isError = midi in errorMidiNotes
             val isHighlighted = midi in highlightedNotes
             val fingerNum = highlightedNotes[midi]
 
@@ -384,6 +401,7 @@ fun PianoKeyboardView(
             )
 
             val bodyBrush = when {
+                isError -> layoutCache.blackErrorBrush
                 isHighlighted -> layoutCache.blackHighlightBrush
                 isPressed -> layoutCache.blackPressedBrush
                 else -> layoutCache.blackIdleBrush

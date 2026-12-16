@@ -14,13 +14,13 @@ android {
         applicationId = "com.surdoplay.app"
         minSdk = 31
         targetSdk = 35
-        versionCode = (System.getenv("APP_VERSION_CODE")?.toIntOrNull()) ?: 2
-        versionName = System.getenv("APP_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.2.0"
+        versionCode = (System.getenv("APP_VERSION_CODE")?.toIntOrNull()) ?: 3
+        versionName = System.getenv("APP_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Strip unused Material/Compose locale strings to minimize APK size
-        resourceConfigurations += listOf("en")
+        // Keep only English & Khmer resources to minimize APK size
+        resourceConfigurations += listOf("en", "km")
 
         ndk {
             abiFilters += listOf("arm64-v8a")

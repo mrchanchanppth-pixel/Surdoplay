@@ -19,7 +19,7 @@ object SurdoColors {
     val AppleBlueDark = Color(0xFF0066CC)
     val AppleGreen = Color(0xFF30D158)
     val AppleOrange = Color(0xFFFF9F0A)
-    val AppleRed = Color(0xFFFF453A)
+    val AppleRed = Color(0xFFFF3B30)
 
     val TextPrimary = Color(0xFFFFFFFF)
     val TextSecondary = Color(0xFF8E8E93)

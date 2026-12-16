@@ -17,19 +17,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,14 +48,17 @@ import com.surdoplay.app.data.model.RoadmapStep
 import com.surdoplay.app.ui.components.HandOverlayCanvas
 import com.surdoplay.app.ui.components.PianoKeyboardView
 import com.surdoplay.app.ui.components.SurdoIcons
+import com.surdoplay.app.ui.components.springClickable
+import com.surdoplay.app.ui.theme.LocalSurdoStrings
 import com.surdoplay.app.ui.theme.SurdoColors
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
- * Screen 06: Interactive Finger Placement Guide matching 06_finger_guide.jpg.
- * Supports all 4 roadmap steps (1. Keys, 2. Fingers 1-5, 3. Chords, 4. Songs), verifies real-time
- * multi-touch chord presses, advances animated progress bar, persists completion & daily streak,
- * and shows a minimalist completion card upon finishing a step.
+ * Screen 06: Interactive Finger Placement Guide with Stage 3 Practice Mistake Feedback:
+ * - Wrong key presses flash cleanly in Apple Red (#FF3B30) with subtle error helper text.
+ * - "Retry" button restarts the active exercise cleanly.
+ * - "Watch Demo" button automatically plays & highlights the correct notes/chord via Oboe audio.
  */
 @Composable
 fun FingerGuideScreen(
@@ -68,10 +71,14 @@ fun FingerGuideScreen(
     onToggleHandOverlay: () -> Unit,
     onNoteOn: (Int) -> Unit,
     onNoteOff: (Int) -> Unit,
+    onStopAllAudio: () -> Unit,
     onExerciseCompleted: (stepId: String, exerciseId: String) -> Unit,
     onOpenNextRoadmapStep: (String) -> Unit,
     onBack: () -> Unit
 ) {
+    val strings = LocalSurdoStrings.current
+    val scope = rememberCoroutineScope()
+
     val roadmapSteps = lessons.roadmapSteps
     val currentRoadmapIdx = roadmapSteps.indexOfFirst { it.id == roadmapStepId }.coerceAtLeast(0)
     val roadmapStep = roadmapSteps.getOrNull(currentRoadmapIdx)
@@ -94,7 +101,6 @@ fun FingerGuideScreen(
         }
     }
 
-    // Resume at first uncompleted exercise in this step (or start at 0 if replaying)
     val initialIndex = remember(roadmapStep.id, guideSteps) {
         val firstIncomplete = guideSteps.indexOfFirst {
             it.resolvedId(roadmapStep.id) !in lessonProgress.completedExerciseIds
@@ -109,29 +115,86 @@ fun FingerGuideScreen(
     var chordMatched by remember { mutableStateOf(false) }
     var showStepCompleteOverlay by remember(roadmapStep.id) { mutableStateOf(false) }
 
+    // Stage 3 Mistake feedback & Watch Demo state
+    var errorFlashNotes by remember { mutableStateOf<Set<Int>>(emptySet()) }
+    var isDemoPlaying by remember { mutableStateOf(false) }
+    var demoHighlightedPressed by remember { mutableStateOf<Set<Int>>(emptySet()) }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            isDemoPlaying = false
+            demoHighlightedPressed = emptySet()
+            onStopAllAudio()
+        }
+    }
+
     val exercise = guideSteps[currentIndex]
     val targetMidiSet = remember(exercise) { exercise.notes.map { it.midi }.toSet() }
     val highlightedMap = remember(exercise) { exercise.notes.associate { it.midi to it.finger } }
 
-    // 14 white keys framed cleanly around the exercise's MIDI range
+    // Clear mistake flash & demo when switching exercises
+    LaunchedEffect(currentIndex, roadmapStep.id) {
+        errorFlashNotes = emptySet()
+        isDemoPlaying = false
+        demoHighlightedPressed = emptySet()
+    }
+
+    // Watch Demo auto-play coroutine: plays each note one-by-one, then all notes together as a chord
+    LaunchedEffect(isDemoPlaying, exercise) {
+        if (!isDemoPlaying) {
+            demoHighlightedPressed = emptySet()
+            return@LaunchedEffect
+        }
+        val orderedNotes = exercise.notes.map { it.midi }
+        try {
+            onStopAllAudio()
+            delay(180L)
+            // 1. Arpeggiate each note individually so the user sees finger order
+            for (midi in orderedNotes) {
+                if (!isDemoPlaying) break
+                demoHighlightedPressed = setOf(midi)
+                onNoteOn(midi)
+                delay(420L)
+                onNoteOff(midi)
+                demoHighlightedPressed = emptySet()
+                delay(120L)
+            }
+            // 2. Play the full target chord together
+            if (isDemoPlaying && orderedNotes.size > 1) {
+                delay(160L)
+                demoHighlightedPressed = orderedNotes.toSet()
+                orderedNotes.forEach { onNoteOn(it) }
+                delay(900L)
+                orderedNotes.forEach { onNoteOff(it) }
+                demoHighlightedPressed = emptySet()
+            }
+        } finally {
+            orderedNotes.forEach { onNoteOff(it) }
+            demoHighlightedPressed = emptySet()
+            isDemoPlaying = false
+        }
+    }
+
     val visibleWhiteNotes = remember(exercise) {
         val minTarget = exercise.notes.minOfOrNull { it.midi } ?: 60
         val startMidi = when {
-            minTarget < 53 -> 48 // C3..B4
-            minTarget < 58 -> 50 // D3..C5
-            else -> 53           // F3..E5 (matches 06_finger_guide.jpg)
+            minTarget < 53 -> 48
+            minTarget < 58 -> 50
+            else -> 53
         }
         PianoMath.whiteKeysInRange(startMidi, startMidi + 23).take(14)
     }
 
-    // Real-time multi-touch chord verification
+    // Real-time multi-touch chord verification (ignores demo auto-play so user earns completion)
     val pressedNow = pressedMidiNotesProvider()
-    LaunchedEffect(pressedNow, targetMidiSet, currentIndex, showStepCompleteOverlay) {
-        if (!showStepCompleteOverlay &&
+    LaunchedEffect(pressedNow, targetMidiSet, currentIndex, showStepCompleteOverlay, isDemoPlaying) {
+        if (!isDemoPlaying &&
+            !showStepCompleteOverlay &&
             !chordMatched &&
             targetMidiSet.isNotEmpty() &&
             pressedNow.containsAll(targetMidiSet)
         ) {
+            errorFlashNotes = emptySet()
             chordMatched = true
             onExerciseCompleted(roadmapStep.id, exercise.resolvedId(roadmapStep.id))
             delay(750L)
@@ -171,7 +234,7 @@ fun FingerGuideScreen(
                 .fillMaxSize()
                 .padding(top = 10.dp, bottom = 10.dp)
         ) {
-            // Top Header Bar matching 06_finger_guide.jpg
+            // Top Practice Header Bar with Retry & Watch Demo buttons
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -187,12 +250,16 @@ fun FingerGuideScreen(
                         modifier = Modifier
                             .size(34.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .clickable(onClick = onBack),
+                            .springClickable(pressedScale = 0.92f) {
+                                isDemoPlaying = false
+                                onStopAllAudio()
+                                onBack()
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = SurdoIcons.ArrowLeft,
-                            contentDescription = "Back to Lessons",
+                            contentDescription = strings.back,
                             tint = SurdoColors.PureWhite,
                             modifier = Modifier.size(24.dp)
                         )
@@ -206,7 +273,7 @@ fun FingerGuideScreen(
                             Text(
                                 text = exercise.title,
                                 color = SurdoColors.PureWhite,
-                                fontSize = 16.sp,
+                                fontSize = 15.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             if (chordMatched) {
@@ -226,10 +293,10 @@ fun FingerGuideScreen(
                     }
                 }
 
-                // Animated Apple Blue Progress Bar
+                // Center: Animated Progress Bar
                 Box(
                     modifier = Modifier
-                        .width(240.dp)
+                        .width(150.dp)
                         .height(4.dp)
                         .clip(RoundedCornerShape(50))
                         .background(SurdoColors.ElevatedSurface)
@@ -239,24 +306,95 @@ fun FingerGuideScreen(
                             .fillMaxWidth(animatedProgress)
                             .height(4.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(if (chordMatched || showStepCompleteOverlay) SurdoColors.AppleGreen else SurdoColors.AppleBlue)
+                            .background(
+                                when {
+                                    errorFlashNotes.isNotEmpty() -> SurdoColors.AppleRed
+                                    chordMatched || showStepCompleteOverlay -> SurdoColors.AppleGreen
+                                    else -> SurdoColors.AppleBlue
+                                }
+                            )
                     )
                 }
 
+                // Right cluster: Retry + Watch Demo + Step count + Overflow Menu
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    // 1. Retry button
+                    Row(
+                        modifier = Modifier
+                            .height(30.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(SurdoColors.CardSurface)
+                            .border(0.75.dp, SurdoColors.SubtleBorder, RoundedCornerShape(50))
+                            .springClickable(pressedScale = 0.93f) {
+                                isDemoPlaying = false
+                                errorFlashNotes = emptySet()
+                                chordMatched = false
+                                onStopAllAudio()
+                            }
+                            .padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = SurdoIcons.Replay,
+                            contentDescription = strings.retry,
+                            tint = SurdoColors.TextPrimary,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Text(
+                            text = strings.retry,
+                            color = SurdoColors.TextPrimary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+
+                    // 2. Watch Demo (Auto-Play) button
+                    Row(
+                        modifier = Modifier
+                            .height(30.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(if (isDemoPlaying) SurdoColors.AppleBlue else SurdoColors.CardSurface)
+                            .border(
+                                width = 0.75.dp,
+                                color = if (isDemoPlaying) SurdoColors.AppleBlue else SurdoColors.SubtleBorder,
+                                shape = RoundedCornerShape(50)
+                            )
+                            .springClickable(pressedScale = 0.93f) {
+                                errorFlashNotes = emptySet()
+                                isDemoPlaying = !isDemoPlaying
+                            }
+                            .padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isDemoPlaying) SurdoIcons.Pause else SurdoIcons.Play,
+                            contentDescription = strings.watchDemo,
+                            tint = SurdoColors.PureWhite,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Text(
+                            text = if (isDemoPlaying) strings.stopDemo else strings.watchDemo,
+                            color = SurdoColors.PureWhite,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+
                     Text(
-                        text = "Step ${currentIndex + 1} of ${guideSteps.size}",
+                        text = "${currentIndex + 1}/${guideSteps.size}",
                         color = SurdoColors.TextSecondary,
-                        fontSize = 13.sp
+                        fontSize = 12.sp
                     )
 
                     Box {
                         Box(
                             modifier = Modifier
-                                .size(32.dp)
+                                .size(30.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable { menuExpanded = true },
                             contentAlignment = Alignment.Center
@@ -265,7 +403,7 @@ fun FingerGuideScreen(
                                 imageVector = SurdoIcons.MoreHoriz,
                                 contentDescription = "Lesson Options",
                                 tint = SurdoColors.PureWhite,
-                                modifier = Modifier.size(22.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                         DropdownMenu(
@@ -310,7 +448,7 @@ fun FingerGuideScreen(
             Spacer(modifier = Modifier.height(8.dp))
             HorizontalDivider(color = SurdoColors.HairlineDivider, thickness = 0.75.dp)
 
-            // Interactive Piano Keyboard + Optional Frosted Hand Silhouette Overlay
+            // Interactive Piano Keyboard with Apple Red (#FF3B30) Mistake Flash + Hand Overlay
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -319,12 +457,23 @@ fun FingerGuideScreen(
             ) {
                 PianoKeyboardView(
                     visibleWhiteMidiNotes = visibleWhiteNotes,
-                    pressedMidiNotesProvider = pressedMidiNotesProvider,
-                    onNoteOn = onNoteOn,
+                    pressedMidiNotesProvider = { pressedMidiNotesProvider() + demoHighlightedPressed },
+                    onNoteOn = { midi ->
+                        if (isDemoPlaying) isDemoPlaying = false
+                        onNoteOn(midi)
+                        if (midi !in targetMidiSet && !chordMatched) {
+                            errorFlashNotes = errorFlashNotes + midi
+                            scope.launch {
+                                delay(420L)
+                                errorFlashNotes = errorFlashNotes - midi
+                            }
+                        }
+                    },
                     onNoteOff = onNoteOff,
                     showLabels = true,
                     useDoReMiLabels = useDoReMiLabels,
                     highlightedNotes = highlightedMap,
+                    errorNotesProvider = { errorFlashNotes },
                     showFeltStrip = false,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -339,7 +488,7 @@ fun FingerGuideScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Bottom Helper Row
+            // Bottom Helper Row with Mistake / Demo / Match feedback
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -347,10 +496,17 @@ fun FingerGuideScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val (statusText, statusColor) = when {
+                    isDemoPlaying -> strings.demoPlayingHint to SurdoColors.AppleBlue
+                    errorFlashNotes.isNotEmpty() -> strings.wrongKeyHint to SurdoColors.AppleRed
+                    chordMatched -> "Clean! ${exercise.title} verified." to SurdoColors.AppleGreen
+                    else -> exercise.instruction to SurdoColors.TextSecondary
+                }
                 Text(
-                    text = if (chordMatched) "Clean! ${exercise.title} verified." else exercise.instruction,
-                    color = if (chordMatched) SurdoColors.AppleGreen else SurdoColors.TextSecondary,
-                    fontSize = 12.sp
+                    text = statusText,
+                    color = statusColor,
+                    fontSize = 12.sp,
+                    fontWeight = if (errorFlashNotes.isNotEmpty() || isDemoPlaying) FontWeight.Medium else FontWeight.Normal
                 )
                 Text(
                     text = exercise.handLabel,
@@ -400,31 +556,31 @@ fun FingerGuideScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Button(
-                            onClick = onBack,
-                            shape = RoundedCornerShape(50),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = SurdoColors.ElevatedSurface,
-                                contentColor = SurdoColors.PureWhite
-                            ),
-                            modifier = Modifier.weight(1f).height(40.dp)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(40.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(SurdoColors.ElevatedSurface)
+                                .springClickable(pressedScale = 0.95f, onClick = onBack),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text("Roadmap", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Text(strings.roadmap, color = SurdoColors.PureWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                         }
                         if (nextRoadmapStep != null) {
-                            Button(
-                                onClick = {
-                                    showStepCompleteOverlay = false
-                                    onOpenNextRoadmapStep(nextRoadmapStep.id)
-                                },
-                                shape = RoundedCornerShape(50),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = SurdoColors.PureWhite,
-                                    contentColor = SurdoColors.PureBlack
-                                ),
-                                modifier = Modifier.weight(1f).height(40.dp)
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(40.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(SurdoColors.PureWhite)
+                                    .springClickable(pressedScale = 0.95f) {
+                                        showStepCompleteOverlay = false
+                                        onOpenNextRoadmapStep(nextRoadmapStep.id)
+                                    },
+                                contentAlignment = Alignment.Center
                             ) {
-                                Text("Next Step", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(strings.nextStep, color = SurdoColors.PureBlack, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

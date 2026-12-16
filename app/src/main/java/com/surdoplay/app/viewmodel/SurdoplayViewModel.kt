@@ -11,6 +11,7 @@ import com.surdoplay.app.BuildConfig
 import com.surdoplay.app.audio.AudioEngine
 import com.surdoplay.app.audio.OboeAudioEngineBridge
 import com.surdoplay.app.data.content.ContentOtaRepository
+import com.surdoplay.app.data.model.AppLanguage
 import com.surdoplay.app.data.model.AppTab
 import com.surdoplay.app.data.model.AppUpdateState
 import com.surdoplay.app.data.model.ContentOtaState
@@ -25,6 +26,7 @@ import com.surdoplay.app.data.model.SongItem
 import com.surdoplay.app.data.model.SongsBundle
 import com.surdoplay.app.data.model.UserSettings
 import com.surdoplay.app.data.prefs.UserPreferencesRepository
+import com.surdoplay.app.data.reminder.DailyReminderScheduler
 import com.surdoplay.app.data.update.GitHubAppUpdater
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -55,6 +57,7 @@ data class SurdoUiState(
     val lessonProgress: LessonProgress = LessonProgress(),
     val scrollFraction: Float = 0.38f,
     val activePlaySheet: PlaySheet = PlaySheet.NONE,
+    val isSettingsOpen: Boolean = false,
     val lessons: LessonsBundle = LessonsBundle(),
     val songs: SongsBundle = SongsBundle(),
     val favoriteSongIds: Set<String> = emptySet(),
@@ -222,19 +225,45 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
     fun selectTab(tab: AppTab) {
         stopAllAudioAndRhythm()
         sheetSnapshotSettings = null
-        _uiState.update { it.copy(route = SurdoRoute.MainTab(tab), activePlaySheet = PlaySheet.NONE) }
+        _uiState.update {
+            it.copy(
+                route = SurdoRoute.MainTab(tab),
+                activePlaySheet = PlaySheet.NONE,
+                isSettingsOpen = false
+            )
+        }
     }
 
     fun openSettings() {
         stopAllAudioAndRhythm()
         sheetSnapshotSettings = null
-        _uiState.update { it.copy(route = SurdoRoute.Settings, activePlaySheet = PlaySheet.NONE) }
+        _uiState.update { it.copy(isSettingsOpen = true, activePlaySheet = PlaySheet.NONE) }
     }
 
-    fun closeSettingsToPlay() {
+    fun closeSettings() {
         testChordJob?.cancel()
         audioEngine.allNotesOff()
-        _uiState.update { it.copy(route = SurdoRoute.MainTab(AppTab.PLAY)) }
+        _uiState.update { it.copy(isSettingsOpen = false) }
+    }
+
+    fun setLanguage(language: AppLanguage) {
+        updateSettings { it.copy(language = language) }
+    }
+
+    fun setDailyReminderEnabled(enabled: Boolean) {
+        DailyReminderScheduler.setEnabled(getApplication(), enabled)
+        updateSettings { it.copy(dailyReminderEnabled = enabled) }
+    }
+
+    fun resetKeyboardAndAudioDefaults() {
+        updateSettings { it.withDefaultKeyboardAndAudio() }
+    }
+
+    fun resetLessonProgress() {
+        _uiState.update { it.copy(lessonProgress = LessonProgress()) }
+        viewModelScope.launch {
+            prefsRepo.resetLessonProgress()
+        }
     }
 
     fun openLessonStep(roadmapStepId: String) {

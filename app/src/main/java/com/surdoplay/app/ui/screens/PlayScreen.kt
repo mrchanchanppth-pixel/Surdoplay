@@ -2,7 +2,6 @@ package com.surdoplay.app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,13 +33,14 @@ import com.surdoplay.app.data.model.UserSettings
 import com.surdoplay.app.ui.components.MiniOctaveSlider
 import com.surdoplay.app.ui.components.PianoKeyboardView
 import com.surdoplay.app.ui.components.SurdoIcons
+import com.surdoplay.app.ui.components.springClickable
+import com.surdoplay.app.ui.theme.LocalSurdoStrings
 import com.surdoplay.app.ui.theme.SurdoColors
 import com.surdoplay.app.viewmodel.PlaySheet
 
 /**
  * Screen 02: Play Screen matching 02_play_piano.jpg
- * 90Hz zero-recomposition keyboard & octave slider with full live Settings support
- * (Key Size Zoom, Fit All Keys, 2-Row Mode, Do Re Mi / C D E Labels).
+ * 90Hz zero-recomposition keyboard & octave slider + smooth animated Instrument & Rhythm modal sheets.
  */
 @Composable
 fun PlayScreen(
@@ -64,6 +64,8 @@ fun PlayScreen(
     onCancelSheet: () -> Unit,
     onDoneSheet: () -> Unit
 ) {
+    val strings = LocalSurdoStrings.current
+
     DisposableEffect(Unit) {
         onDispose {
             onStopAllAudio()
@@ -119,12 +121,12 @@ fun PlayScreen(
                             .clip(RoundedCornerShape(10.dp))
                             .background(SurdoColors.CardSurface)
                             .border(0.75.dp, SurdoColors.SubtleBorder, RoundedCornerShape(10.dp))
-                            .clickable(onClick = onBackHome),
+                            .springClickable(pressedScale = 0.92f, onClick = onBackHome),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = SurdoIcons.ArrowLeft,
-                            contentDescription = "Back to Home",
+                            contentDescription = strings.back,
                             tint = SurdoColors.TextSecondary,
                             modifier = Modifier.size(22.dp)
                         )
@@ -141,7 +143,7 @@ fun PlayScreen(
                                 color = if (activePlaySheet == PlaySheet.INSTRUMENT) SurdoColors.AppleBlue else SurdoColors.SubtleBorder,
                                 shape = RoundedCornerShape(10.dp)
                             )
-                            .clickable(onClick = onOpenInstrumentSheet)
+                            .springClickable(pressedScale = 0.95f, onClick = onOpenInstrumentSheet)
                             .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -178,7 +180,7 @@ fun PlayScreen(
                                 color = if (isRhythmOn || activePlaySheet == PlaySheet.RHYTHM) SurdoColors.AppleBlue else SurdoColors.SubtleBorder,
                                 shape = RoundedCornerShape(10.dp)
                             )
-                            .clickable(onClick = onOpenRhythmSheet)
+                            .springClickable(pressedScale = 0.95f, onClick = onOpenRhythmSheet)
                             .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -190,7 +192,7 @@ fun PlayScreen(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = if (isRhythmOn) "${settings.rhythmStyle.displayName} • ${settings.bpm}" else "Rhythm",
+                            text = if (isRhythmOn) "${settings.rhythmStyle.displayName} • ${settings.bpm}" else strings.rhythm,
                             color = SurdoColors.TextPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium
@@ -212,12 +214,12 @@ fun PlayScreen(
                             .clip(RoundedCornerShape(10.dp))
                             .background(SurdoColors.CardSurface)
                             .border(0.75.dp, SurdoColors.SubtleBorder, RoundedCornerShape(10.dp))
-                            .clickable(onClick = onOpenSettings),
+                            .springClickable(pressedScale = 0.92f, onClick = onOpenSettings),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = SurdoIcons.Settings,
-                            contentDescription = "Piano Settings",
+                            contentDescription = strings.pianoSettings,
                             tint = SurdoColors.TextSecondary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -291,26 +293,25 @@ fun PlayScreen(
             }
         }
 
-        when (activePlaySheet) {
-            PlaySheet.INSTRUMENT -> InstrumentSoundSheet(
-                selectedInstrument = settings.instrument,
-                autoBySong = settings.autoBySong,
-                onSelectInstrument = onSelectInstrument,
-                onToggleAutoBySong = onToggleAutoBySong,
-                onCancel = onCancelSheet,
-                onDone = onDoneSheet
-            )
+        // Smooth iOS AnimatedVisibility Modal Sheets (kept in composition for fluid open/close spring slide)
+        InstrumentSoundSheet(
+            visible = activePlaySheet == PlaySheet.INSTRUMENT,
+            selectedInstrument = settings.instrument,
+            autoBySong = settings.autoBySong,
+            onSelectInstrument = onSelectInstrument,
+            onToggleAutoBySong = onToggleAutoBySong,
+            onCancel = onCancelSheet,
+            onDone = onDoneSheet
+        )
 
-            PlaySheet.RHYTHM -> AutoRhythmSheet(
-                selectedRhythm = settings.rhythmStyle,
-                bpm = settings.bpm,
-                onSelectRhythm = onSelectRhythm,
-                onBpmChange = onBpmChange,
-                onCancel = onCancelSheet,
-                onDone = onDoneSheet
-            )
-
-            PlaySheet.NONE -> Unit
-        }
+        AutoRhythmSheet(
+            visible = activePlaySheet == PlaySheet.RHYTHM,
+            selectedRhythm = settings.rhythmStyle,
+            bpm = settings.bpm,
+            onSelectRhythm = onSelectRhythm,
+            onBpmChange = onBpmChange,
+            onCancel = onCancelSheet,
+            onDone = onDoneSheet
+        )
     }
 }

@@ -43,6 +43,8 @@ import com.surdoplay.app.data.model.AppTab
 import com.surdoplay.app.data.model.SongItem
 import com.surdoplay.app.ui.components.SegmentedNavBar
 import com.surdoplay.app.ui.components.SurdoIcons
+import com.surdoplay.app.ui.components.springClickable
+import com.surdoplay.app.ui.theme.LocalSurdoStrings
 import com.surdoplay.app.ui.theme.SurdoColors
 
 private enum class LibraryFilter(val label: String) {
@@ -64,6 +66,7 @@ fun SongLibraryScreen(
     onPlaySong: (SongItem) -> Unit,
     onOpenUploadScan: () -> Unit
 ) {
+    val strings = LocalSurdoStrings.current
     var searchQuery by remember { mutableStateOf("") }
     var activeFilter by remember { mutableStateOf(LibraryFilter.ALL) }
 
@@ -124,7 +127,7 @@ fun SongLibraryScreen(
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (searchQuery.isEmpty()) {
                         Text(
-                            text = "Search songs, chords, artists...",
+                            text = strings.searchPlaceholder,
                             color = SurdoColors.TextSecondary,
                             fontSize = 13.sp
                         )
@@ -157,15 +160,20 @@ fun SongLibraryScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LibraryFilter.entries.forEach { filter ->
                     val selected = filter == activeFilter
+                    val filterLabel = when (filter) {
+                        LibraryFilter.ALL -> strings.filterAll
+                        LibraryFilter.UPLOADED -> strings.filterUploaded
+                        LibraryFilter.FAVORITES -> strings.filterFavorites
+                    }
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
                             .background(if (selected) SurdoColors.PureWhite else SurdoColors.CardSurface)
-                            .clickable { activeFilter = filter }
+                            .springClickable(pressedScale = 0.94f) { activeFilter = filter }
                             .padding(horizontal = 14.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = filter.label,
+                            text = filterLabel,
                             color = if (selected) SurdoColors.PureBlack else SurdoColors.TextSecondary,
                             fontSize = 12.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
@@ -180,7 +188,7 @@ fun SongLibraryScreen(
                     .clip(RoundedCornerShape(50))
                     .background(SurdoColors.CardSurface)
                     .border(0.75.dp, SurdoColors.SubtleBorder, RoundedCornerShape(50))
-                    .clickable(onClick = onOpenUploadScan)
+                    .springClickable(pressedScale = 0.94f, onClick = onOpenUploadScan)
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -192,7 +200,7 @@ fun SongLibraryScreen(
                     modifier = Modifier.size(14.dp)
                 )
                 Text(
-                    text = "Upload & Scan",
+                    text = strings.uploadAndScan,
                     color = SurdoColors.PureWhite,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium
@@ -309,11 +317,12 @@ private fun SongRowCard(
         Spacer(modifier = Modifier.width(6.dp))
 
         // Solid White "▶ Play" pill button
+        val playLabel = LocalSurdoStrings.current.play
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
                 .background(SurdoColors.PureWhite)
-                .clickable(onClick = onPlay)
+                .springClickable(pressedScale = 0.93f, onClick = onPlay)
                 .padding(horizontal = 14.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(3.dp)
@@ -325,7 +334,7 @@ private fun SongRowCard(
                 modifier = Modifier.size(15.dp)
             )
             Text(
-                text = "Play",
+                text = playLabel,
                 color = SurdoColors.PureBlack,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold

@@ -37,6 +37,8 @@ import com.surdoplay.app.data.model.LessonsBundle
 import com.surdoplay.app.data.model.RoadmapStep
 import com.surdoplay.app.ui.components.SegmentedNavBar
 import com.surdoplay.app.ui.components.SurdoIcons
+import com.surdoplay.app.ui.components.springClickable
+import com.surdoplay.app.ui.theme.LocalSurdoStrings
 import com.surdoplay.app.ui.theme.SurdoColors
 
 /**
@@ -60,6 +62,7 @@ fun LessonsRoadmapScreen(
         )
     }
 
+    val strings = LocalSurdoStrings.current
     val activeStepIdx = LessonProgressMath.currentActiveStepIndex(lessons, progress)
         .coerceIn(0, steps.lastIndex)
     val activeStep = steps[activeStepIdx]
@@ -180,19 +183,18 @@ fun LessonsRoadmapScreen(
                 fontSize = 13.sp
             )
 
-            Button(
-                onClick = { onOpenStep(activeStep.id) },
-                shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = SurdoColors.PureWhite,
-                    contentColor = SurdoColors.PureBlack
-                ),
+            Box(
                 modifier = Modifier
-                    .width(206.dp)
+                    .width(214.dp)
                     .height(42.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(SurdoColors.PureWhite)
+                    .springClickable(pressedScale = 0.96f) { onOpenStep(activeStep.id) },
+                contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = if (overallPercent == 100) "Practice Step ${activeStep.number}" else "Continue Step ${activeStep.number}",
+                    text = if (overallPercent == 100) "${strings.practiceStepPrefix} ${activeStep.number}" else "${strings.continueStepPrefix} ${activeStep.number}",
+                    color = SurdoColors.PureBlack,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -224,7 +226,7 @@ private fun RoadmapStepCard(
                 },
                 shape = RoundedCornerShape(18.dp)
             )
-            .clickable(onClick = onClick)
+            .springClickable(pressedScale = 0.96f, onClick = onClick)
             .padding(12.dp)
     ) {
         // Top-right status badge: Apple Green check when completed, or subtle exercise count pill

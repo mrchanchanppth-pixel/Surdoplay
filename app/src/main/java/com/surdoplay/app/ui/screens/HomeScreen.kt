@@ -4,7 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,10 +14,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,19 +32,26 @@ import com.surdoplay.app.data.model.AppTab
 import com.surdoplay.app.data.model.KeyboardSize
 import com.surdoplay.app.ui.components.KeyboardSilhouetteCanvas
 import com.surdoplay.app.ui.components.SegmentedNavBar
+import com.surdoplay.app.ui.components.SurdoIcons
+import com.surdoplay.app.ui.components.springClickable
+import com.surdoplay.app.ui.theme.LocalSurdoStrings
 import com.surdoplay.app.ui.theme.SurdoColors
 
 /**
  * Screen 01: Home Screen matching 01_home_sizes.jpg
- * 3 keyboard size cards (25 Keys, 49 Keys, 61 Keys) with piano silhouettes + solid white "Start Playing" CTA.
+ * Top segmented pill navigation bar + clean top-right Settings gear button,
+ * 3 spring-interactive keyboard size cards, and solid white "Start Playing" CTA.
  */
 @Composable
 fun HomeScreen(
     selectedSize: KeyboardSize,
     onSelectSize: (KeyboardSize) -> Unit,
     onStartPlaying: () -> Unit,
+    onOpenSettings: () -> Unit,
     onSelectTab: (AppTab) -> Unit
 ) {
+    val strings = LocalSurdoStrings.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -54,14 +60,35 @@ fun HomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Top segmented pill navigation bar
-        SegmentedNavBar(
-            activeTab = AppTab.HOME,
-            onSelectTab = onSelectTab,
-            highContrastActivePill = false
-        )
+        // Top bar: Centered segmented pill nav + right-aligned Settings gear icon button
+        Box(modifier = Modifier.fillMaxWidth()) {
+            SegmentedNavBar(
+                activeTab = AppTab.HOME,
+                onSelectTab = onSelectTab,
+                highContrastActivePill = false,
+                modifier = Modifier.align(Alignment.Center)
+            )
 
-        // 3 equal-width keyboard size cards
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(SurdoColors.CardSurface)
+                    .border(0.75.dp, SurdoColors.SubtleBorder, RoundedCornerShape(10.dp))
+                    .springClickable(pressedScale = 0.92f, onClick = onOpenSettings),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = SurdoIcons.Settings,
+                    contentDescription = strings.pianoSettings,
+                    tint = SurdoColors.TextSecondary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+
+        // 3 equal-width spring-interactive keyboard size cards
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -71,7 +98,8 @@ fun HomeScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             KeyboardSizeCard(
-                size = KeyboardSize.KEYS_25,
+                title = strings.keys25,
+                subtitle = strings.octaves2,
                 octaves = 2,
                 silhouetteWidthFraction = 0.42f,
                 selected = selectedSize == KeyboardSize.KEYS_25,
@@ -79,7 +107,8 @@ fun HomeScreen(
                 modifier = Modifier.weight(1f).fillMaxHeight(0.88f)
             )
             KeyboardSizeCard(
-                size = KeyboardSize.KEYS_49,
+                title = strings.keys49,
+                subtitle = strings.octaves4,
                 octaves = 4,
                 silhouetteWidthFraction = 0.72f,
                 selected = selectedSize == KeyboardSize.KEYS_49,
@@ -87,7 +116,8 @@ fun HomeScreen(
                 modifier = Modifier.weight(1f).fillMaxHeight(0.88f)
             )
             KeyboardSizeCard(
-                size = KeyboardSize.KEYS_61,
+                title = strings.keys61,
+                subtitle = strings.octaves5,
                 octaves = 5,
                 silhouetteWidthFraction = 0.88f,
                 selected = selectedSize == KeyboardSize.KEYS_61,
@@ -96,20 +126,19 @@ fun HomeScreen(
             )
         }
 
-        // Bottom solid white Apple-minimalist CTA button
-        Button(
-            onClick = onStartPlaying,
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SurdoColors.PureWhite,
-                contentColor = SurdoColors.PureBlack
-            ),
+        // Bottom solid white Apple-minimalist CTA button with spring bounce
+        Box(
             modifier = Modifier
                 .width(260.dp)
                 .height(48.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(SurdoColors.PureWhite)
+                .springClickable(pressedScale = 0.96f, onClick = onStartPlaying),
+            contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "Start Playing",
+                text = strings.startPlaying,
+                color = SurdoColors.PureBlack,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.2).sp
@@ -120,7 +149,8 @@ fun HomeScreen(
 
 @Composable
 private fun KeyboardSizeCard(
-    size: KeyboardSize,
+    title: String,
+    subtitle: String,
     octaves: Int,
     silhouetteWidthFraction: Float,
     selected: Boolean,
@@ -147,7 +177,7 @@ private fun KeyboardSizeCard(
                 color = if (selected) borderColor else SurdoColors.SubtleBorder.copy(alpha = 0.5f),
                 shape = RoundedCornerShape(20.dp)
             )
-            .clickable(onClick = onClick)
+            .springClickable(pressedScale = 0.965f, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -170,14 +200,14 @@ private fun KeyboardSizeCard(
         Spacer(modifier = Modifier.height(22.dp))
 
         Text(
-            text = size.title,
+            text = title,
             color = SurdoColors.TextPrimary,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold
         )
         Spacer(modifier = Modifier.height(3.dp))
         Text(
-            text = size.subtitle,
+            text = subtitle,
             color = SurdoColors.TextSecondary,
             fontSize = 12.sp,
             fontWeight = FontWeight.Normal

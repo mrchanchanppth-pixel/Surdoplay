@@ -49,6 +49,16 @@ enum class RhythmStyle(val displayName: String, val nativeId: Int) {
     }
 }
 
+enum class AppLanguage(val displayName: String) {
+    ENGLISH("English"),
+    KHMER("ភាសាខ្មែរ");
+
+    companion object {
+        fun fromName(name: String): AppLanguage =
+            entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: ENGLISH
+    }
+}
+
 data class UserSettings(
     val keyboardSize: KeyboardSize = KeyboardSize.KEYS_49,
     val instrument: InstrumentSound = InstrumentSound.GRAND_PIANO,
@@ -62,8 +72,21 @@ data class UserSettings(
     val bass: Float = 0.62f,
     val reverb: Float = 0.45f,
     val volume: Float = 0.78f,
-    val showHandOverlay: Boolean = true
-)
+    val showHandOverlay: Boolean = true,
+    val language: AppLanguage = AppLanguage.ENGLISH,
+    val keepScreenAwake: Boolean = true,
+    val dailyReminderEnabled: Boolean = false
+) {
+    fun withDefaultKeyboardAndAudio(): UserSettings = copy(
+        keySizeZoom = 0.52f,
+        fitAllKeys = false,
+        twoRowMode = false,
+        doReMiLabels = false,
+        bass = 0.62f,
+        reverb = 0.45f,
+        volume = 0.78f
+    )
+}
 
 data class LessonProgress(
     val completedExerciseIds: Set<String> = emptySet(),

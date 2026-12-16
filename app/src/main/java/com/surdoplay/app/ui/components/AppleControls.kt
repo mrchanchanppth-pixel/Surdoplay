@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.surdoplay.app.data.model.AppTab
+import com.surdoplay.app.ui.theme.LocalSurdoStrings
 import com.surdoplay.app.ui.theme.SurdoColors
 
 /**
@@ -54,6 +55,7 @@ fun SegmentedNavBar(
     modifier: Modifier = Modifier,
     highContrastActivePill: Boolean = false
 ) {
+    val strings = LocalSurdoStrings.current
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(50))
@@ -65,6 +67,12 @@ fun SegmentedNavBar(
     ) {
         AppTab.entries.forEach { tab ->
             val selected = tab == activeTab
+            val label = when (tab) {
+                AppTab.HOME -> strings.tabHome
+                AppTab.PLAY -> strings.tabPlay
+                AppTab.LESSONS -> strings.tabLessons
+                AppTab.LIBRARY -> strings.tabLibrary
+            }
             val bgColor by animateColorAsState(
                 targetValue = when {
                     selected && highContrastActivePill -> SurdoColors.PureWhite
@@ -88,15 +96,12 @@ fun SegmentedNavBar(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
                     .background(bgColor)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) { onSelectTab(tab) }
+                    .springClickable(pressedScale = 0.95f) { onSelectTab(tab) }
                     .padding(horizontal = 18.dp, vertical = 7.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = tab.label,
+                    text = label,
                     color = textColor,
                     fontSize = 13.sp,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
