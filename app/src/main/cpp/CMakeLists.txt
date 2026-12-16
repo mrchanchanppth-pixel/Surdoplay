@@ -8,6 +8,7 @@ add_library(surdoplay_audio SHARED
     RhythmSequencer.cpp
     DspEffects.cpp
     OboeAudioEngine.cpp
+    AudioScannerDsp.cpp
     jni_bridge.cpp
 )
 

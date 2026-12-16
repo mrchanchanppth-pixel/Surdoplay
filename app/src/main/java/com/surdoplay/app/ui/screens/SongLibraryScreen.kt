@@ -1,5 +1,8 @@
 package com.surdoplay.app.ui.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,15 +50,16 @@ import com.surdoplay.app.ui.components.springClickable
 import com.surdoplay.app.ui.theme.LocalSurdoStrings
 import com.surdoplay.app.ui.theme.SurdoColors
 
-private enum class LibraryFilter(val label: String) {
-    ALL("All"),
-    UPLOADED("Uploaded"),
-    FAVORITES("Favorites")
+private enum class LibraryFilter {
+    ALL,
+    UPLOADED,
+    FAVORITES
 }
 
 /**
  * Screen 07: Song Library Screen matching 07_song_library.jpg
- * Top nav bar + Search bar, All / Uploaded / Favorites filter chips, and scrollable OLED dark song cards.
+ * Supports direct SAF audio/video Upload & Scan, instant replay of saved uploaded songs under
+ * Library -> Uploaded, and deleting user-uploaded songs cleanly.
  */
 @Composable
 fun SongLibraryScreen(
@@ -64,11 +68,21 @@ fun SongLibraryScreen(
     onSelectTab: (AppTab) -> Unit,
     onToggleFavorite: (String) -> Unit,
     onPlaySong: (SongItem) -> Unit,
-    onOpenUploadScan: () -> Unit
+    onUploadMediaUri: (Uri) -> Unit,
+    onDeleteUploadedSong: (String) -> Unit
 ) {
     val strings = LocalSurdoStrings.current
     var searchQuery by remember { mutableStateOf("") }
     var activeFilter by remember { mutableStateOf(LibraryFilter.ALL) }
+    var songPendingDelete by remember { mutableStateOf<SongItem?>(null) }
+
+    val mediaPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            onUploadMediaUri(uri)
+        }
+    }
 
     val filteredSongs = remember(songs, favoriteSongIds, searchQuery, activeFilter) {
         songs.filter { song ->
@@ -81,149 +95,225 @@ fun SongLibraryScreen(
             val matchesSearch = q.isEmpty() ||
                 song.title.contains(q, ignoreCase = true) ||
                 song.artist.contains(q, ignoreCase = true) ||
+                song.detectedKey.contains(q, ignoreCase = true) ||
                 song.chords.any { it.contains(q, ignoreCase = true) }
             matchesFilter && matchesSearch
         }
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(SurdoColors.OledBlack)
-            .padding(horizontal = 32.dp, vertical = 12.dp)
     ) {
-        // Top row: Segmented Pill Navigation + Dark Rounded Search Bar matching 07_song_library.jpg
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 32.dp, vertical = 12.dp)
         ) {
-            SegmentedNavBar(
-                activeTab = AppTab.LIBRARY,
-                onSelectTab = onSelectTab,
-                highContrastActivePill = false
-            )
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            // Search songs, chords, artists...
+            // Top row: Segmented Pill Navigation + Search bar
             Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(SurdoColors.CardSurface)
-                    .border(0.75.dp, SurdoColors.SubtleBorder, RoundedCornerShape(10.dp))
-                    .padding(horizontal = 12.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Icon(
-                    imageVector = SurdoIcons.Search,
-                    contentDescription = null,
-                    tint = SurdoColors.TextSecondary,
-                    modifier = Modifier.size(16.dp)
+                SegmentedNavBar(
+                    activeTab = AppTab.LIBRARY,
+                    onSelectTab = onSelectTab,
+                    highContrastActivePill = false
                 )
-                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (searchQuery.isEmpty()) {
-                        Text(
-                            text = strings.searchPlaceholder,
-                            color = SurdoColors.TextSecondary,
-                            fontSize = 13.sp
+
+                Spacer(modifier = Modifier.width(16.dp))
+
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(SurdoColors.CardSurface)
+                        .border(0.75.dp, SurdoColors.SubtleBorder, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = SurdoIcons.Search,
+                        contentDescription = null,
+                        tint = SurdoColors.TextSecondary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        if (searchQuery.isEmpty()) {
+                            Text(
+                                text = strings.searchPlaceholder,
+                                color = SurdoColors.TextSecondary,
+                                fontSize = 13.sp
+                            )
+                        }
+                        BasicTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            singleLine = true,
+                            textStyle = TextStyle(
+                                color = SurdoColors.TextPrimary,
+                                fontSize = 13.sp
+                            ),
+                            cursorBrush = SolidColor(SurdoColors.AppleBlue),
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
-                    BasicTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        singleLine = true,
-                        textStyle = TextStyle(
-                            color = SurdoColors.TextPrimary,
-                            fontSize = 13.sp
-                        ),
-                        cursorBrush = SolidColor(SurdoColors.AppleBlue),
-                        modifier = Modifier.fillMaxWidth()
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+            HorizontalDivider(color = SurdoColors.HairlineDivider, thickness = 0.6.dp)
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Filter Chips + Direct Upload & Scan SAF Picker button
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LibraryFilter.entries.forEach { filter ->
+                        val selected = filter == activeFilter
+                        val filterLabel = when (filter) {
+                            LibraryFilter.ALL -> strings.filterAll
+                            LibraryFilter.UPLOADED -> strings.filterUploaded
+                            LibraryFilter.FAVORITES -> strings.filterFavorites
+                        }
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(if (selected) SurdoColors.PureWhite else SurdoColors.CardSurface)
+                                .springClickable(pressedScale = 0.94f) { activeFilter = filter }
+                                .padding(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = filterLabel,
+                                color = if (selected) SurdoColors.PureBlack else SurdoColors.TextSecondary,
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                            )
+                        }
+                    }
+                }
+
+                // Direct Upload & Scan button launching Android SAF audio/video picker
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(SurdoColors.CardSurface)
+                        .border(0.75.dp, SurdoColors.SubtleBorder, RoundedCornerShape(50))
+                        .springClickable(pressedScale = 0.94f) {
+                            mediaPicker.launch(SUPPORTED_MEDIA_MIME_TYPES)
+                        }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        imageVector = SurdoIcons.Upload,
+                        contentDescription = null,
+                        tint = SurdoColors.PureWhite,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = strings.uploadAndScan,
+                        color = SurdoColors.PureWhite,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Scrollable Song List Cards
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(filteredSongs, key = { it.id }) { song ->
+                    SongRowCard(
+                        song = song,
+                        isFavorite = song.id in favoriteSongIds,
+                        canDelete = song.isUploaded && !song.localAudioPath.isNullOrBlank(),
+                        onToggleFavorite = { onToggleFavorite(song.id) },
+                        onDelete = { songPendingDelete = song },
+                        onPlay = { onPlaySong(song) }
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
-        HorizontalDivider(color = SurdoColors.HairlineDivider, thickness = 0.6.dp)
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Filter Chips row: All | Uploaded | Favorites  +  Upload Audio pill
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LibraryFilter.entries.forEach { filter ->
-                    val selected = filter == activeFilter
-                    val filterLabel = when (filter) {
-                        LibraryFilter.ALL -> strings.filterAll
-                        LibraryFilter.UPLOADED -> strings.filterUploaded
-                        LibraryFilter.FAVORITES -> strings.filterFavorites
-                    }
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(if (selected) SurdoColors.PureWhite else SurdoColors.CardSurface)
-                            .springClickable(pressedScale = 0.94f) { activeFilter = filter }
-                            .padding(horizontal = 14.dp, vertical = 6.dp)
+        // Apple-style OLED Delete Confirmation Dialog for Uploaded Songs
+        val pending = songPendingDelete
+        if (pending != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.75f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    modifier = Modifier
+                        .width(340.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(SurdoColors.CardSurface)
+                        .border(0.75.dp, SurdoColors.SubtleBorder, RoundedCornerShape(20.dp))
+                        .padding(22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = strings.deleteSongTitle,
+                        color = SurdoColors.PureWhite,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = "\"${pending.title}\" — ${strings.deleteSongBody}",
+                        color = SurdoColors.TextSecondary,
+                        fontSize = 13.sp
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = filterLabel,
-                            color = if (selected) SurdoColors.PureBlack else SurdoColors.TextSecondary,
-                            fontSize = 12.sp,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(40.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(SurdoColors.ElevatedSurface)
+                                .springClickable(pressedScale = 0.95f) {
+                                    songPendingDelete = null
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(strings.cancel, color = SurdoColors.PureWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(40.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(SurdoColors.AppleRed)
+                                .springClickable(pressedScale = 0.95f) {
+                                    songPendingDelete = null
+                                    onDeleteUploadedSong(pending.id)
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(strings.delete, color = SurdoColors.PureWhite, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
-            }
-
-            // Quick trigger to Screen 08 (Upload & Scan)
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(SurdoColors.CardSurface)
-                    .border(0.75.dp, SurdoColors.SubtleBorder, RoundedCornerShape(50))
-                    .springClickable(pressedScale = 0.94f, onClick = onOpenUploadScan)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                Icon(
-                    imageVector = SurdoIcons.Upload,
-                    contentDescription = null,
-                    tint = SurdoColors.PureWhite,
-                    modifier = Modifier.size(14.dp)
-                )
-                Text(
-                    text = strings.uploadAndScan,
-                    color = SurdoColors.PureWhite,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Scrollable Song List Cards
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(filteredSongs, key = { it.id }) { song ->
-                SongRowCard(
-                    song = song,
-                    isFavorite = song.id in favoriteSongIds,
-                    onToggleFavorite = { onToggleFavorite(song.id) },
-                    onPlay = { onPlaySong(song) }
-                )
             }
         }
     }
@@ -233,9 +323,12 @@ fun SongLibraryScreen(
 private fun SongRowCard(
     song: SongItem,
     isFavorite: Boolean,
+    canDelete: Boolean,
     onToggleFavorite: () -> Unit,
+    onDelete: () -> Unit,
     onPlay: () -> Unit
 ) {
+    val playLabel = LocalSurdoStrings.current.play
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -246,7 +339,6 @@ private fun SongRowCard(
             .padding(horizontal = 12.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Minimalist procedural album artwork thumbnail matching 07_song_library.jpg
         SongArtworkThumbnail(
             style = song.artworkStyle,
             modifier = Modifier
@@ -256,7 +348,6 @@ private fun SongRowCard(
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        // Title & Artist
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = song.title,
@@ -273,7 +364,7 @@ private fun SongRowCard(
             )
         }
 
-        // Chord progression pill (e.g., "C · G · Am · F")
+        // Chord progression summary pill
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(8.dp))
@@ -281,7 +372,7 @@ private fun SongRowCard(
                 .padding(horizontal = 10.dp, vertical = 5.dp)
         ) {
             Text(
-                text = song.chords.joinToString(" · "),
+                text = song.chords.take(4).joinToString(" · "),
                 color = Color(0xFFD1D1D6),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium
@@ -290,7 +381,6 @@ private fun SongRowCard(
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        // BPM
         Text(
             text = "${song.bpm} BPM",
             color = SurdoColors.TextSecondary,
@@ -298,12 +388,11 @@ private fun SongRowCard(
             modifier = Modifier.width(56.dp)
         )
 
-        // Favorite toggle icon
         Box(
             modifier = Modifier
                 .size(30.dp)
                 .clip(RoundedCornerShape(50))
-                .clickable(onClick = onToggleFavorite),
+                .springClickable(pressedScale = 0.90f, onClick = onToggleFavorite),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -314,10 +403,25 @@ private fun SongRowCard(
             )
         }
 
+        if (canDelete) {
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(RoundedCornerShape(50))
+                    .springClickable(pressedScale = 0.90f, onClick = onDelete),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = SurdoIcons.Delete,
+                    contentDescription = "Delete Uploaded Song",
+                    tint = SurdoColors.AppleRed.copy(alpha = 0.85f),
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+
         Spacer(modifier = Modifier.width(6.dp))
 
-        // Solid White "▶ Play" pill button
-        val playLabel = LocalSurdoStrings.current.play
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
@@ -350,11 +454,8 @@ private fun SongArtworkThumbnail(style: String, modifier: Modifier = Modifier) {
         val h = size.height
         when (style) {
             "MOONLIGHT" -> {
-                drawRect(
-                    brush = Brush.verticalGradient(listOf(Color(0xFF1F2B38), Color(0xFF0E141B)))
-                )
+                drawRect(brush = Brush.verticalGradient(listOf(Color(0xFF1F2B38), Color(0xFF0E141B))))
                 drawCircle(color = Color(0xFFE5E5EA), radius = w * 0.12f, center = Offset(w * 0.72f, h * 0.28f))
-                // Mini keyboard bottom strip
                 drawRect(color = Color(0xFFE5E5EA), topLeft = Offset(0f, h * 0.62f), size = Size(w, h * 0.38f))
                 for (i in 0..4) {
                     drawRect(
@@ -365,9 +466,7 @@ private fun SongArtworkThumbnail(style: String, modifier: Modifier = Modifier) {
                 }
             }
             "RIVER" -> {
-                drawRect(
-                    brush = Brush.verticalGradient(listOf(Color(0xFF3E4C59), Color(0xFF1F2933)))
-                )
+                drawRect(brush = Brush.verticalGradient(listOf(Color(0xFF3E4C59), Color(0xFF1F2933))))
                 for (i in 1..3) {
                     drawCircle(
                         color = Color.White.copy(alpha = 0.22f),

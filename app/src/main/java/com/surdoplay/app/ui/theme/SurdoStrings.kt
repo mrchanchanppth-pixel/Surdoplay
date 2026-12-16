@@ -61,7 +61,12 @@ data class SurdoStrings(
     val uploadAudio: String,
     val play: String,
     val roadmap: String,
-    val nextStep: String
+    val nextStep: String,
+    val originalTrack: String,
+    val pianoGuide: String,
+    val deleteSongTitle: String,
+    val deleteSongBody: String,
+    val delete: String
 )
 
 object SurdoLocalization {
@@ -123,7 +128,12 @@ object SurdoLocalization {
         uploadAudio = "Upload Audio",
         play = "Play",
         roadmap = "Roadmap",
-        nextStep = "Next Step"
+        nextStep = "Next Step",
+        originalTrack = "Track",
+        pianoGuide = "Guide",
+        deleteSongTitle = "Delete Uploaded Song?",
+        deleteSongBody = "This will permanently remove the scanned notes and imported audio file.",
+        delete = "Delete"
     )
 
     val Khmer = SurdoStrings(
@@ -184,7 +194,12 @@ object SurdoLocalization {
         uploadAudio = "បង្ហោះសំឡេង",
         play = "លេង",
         roadmap = "ផែនទីមេរៀន",
-        nextStep = "ជំហានបន្ទាប់"
+        nextStep = "ជំហានបន្ទាប់",
+        originalTrack = "សំឡេងដើម",
+        pianoGuide = "ព្យាណូ",
+        deleteSongTitle = "លុបបទចម្រៀងដែលបានបង្ហោះ?",
+        deleteSongBody = "សកម្មភាពនេះនឹងលុបណោតដែលបានស្កេន និងឯកសារសំឡេងចេញពីឧបករណ៍។",
+        delete = "លុប"
     )
 
     fun forLanguage(language: AppLanguage): SurdoStrings = when (language) {

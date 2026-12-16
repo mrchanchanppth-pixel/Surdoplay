@@ -592,4 +592,60 @@ object SurdoIcons {
             }
         }
     }
+
+    val Delete: ImageVector by lazy {
+        icon("Delete") {
+            path(fill = SolidColor(Color.White)) {
+                moveTo(6f, 19f)
+                curveTo(6f, 20.1f, 6.9f, 21f, 8f, 21f)
+                horizontalLineTo(16f)
+                curveTo(17.1f, 21f, 18f, 20.1f, 18f, 19f)
+                verticalLineTo(7f)
+                horizontalLineTo(6f)
+                close()
+                moveTo(19f, 4f)
+                horizontalLineTo(15.5f)
+                lineTo(14.5f, 3f)
+                horizontalLineTo(9.5f)
+                lineTo(8.5f, 4f)
+                horizontalLineTo(5f)
+                verticalLineTo(6f)
+                horizontalLineTo(19f)
+                close()
+            }
+        }
+    }
+
+    val VolumeOff: ImageVector by lazy {
+        icon("VolumeOff") {
+            path(fill = SolidColor(Color.White)) {
+                moveTo(16.5f, 12f)
+                curveTo(16.5f, 10.23f, 15.48f, 8.71f, 14f, 7.97f)
+                verticalLineTo(10.18f)
+                lineTo(16.45f, 12.63f)
+                curveTo(16.48f, 12.43f, 16.5f, 12.22f, 16.5f, 12f)
+                close()
+                moveTo(4.27f, 3f)
+                lineTo(3f, 4.27f)
+                lineTo(7.73f, 9f)
+                horizontalLineTo(3f)
+                verticalLineTo(15f)
+                horizontalLineTo(7f)
+                lineTo(12f, 20f)
+                verticalLineTo(13.27f)
+                lineTo(16.25f, 17.52f)
+                curveTo(15.58f, 18.04f, 14.83f, 18.45f, 14f, 18.7f)
+                verticalLineTo(20.77f)
+                curveTo(15.38f, 20.45f, 16.63f, 19.81f, 17.69f, 18.95f)
+                lineTo(19.73f, 21f)
+                lineTo(21f, 19.73f)
+                lineTo(4.27f, 3f)
+                close()
+                moveTo(12f, 4f)
+                lineTo(9.91f, 6.09f)
+                lineTo(12f, 8.18f)
+                close()
+            }
+        }
+    }
 }

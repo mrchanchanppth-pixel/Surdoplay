@@ -5,6 +5,13 @@
 -keepclasseswithmembernames class com.surdoplay.app.audio.OboeAudioEngineBridge {
     native <methods>;
 }
+-keepclasseswithmembernames class com.surdoplay.app.scanner.ScannerNativeBridge {
+    native <methods>;
+}
+
+# Keep TensorFlow Lite runtime classes & JNI hooks
+-keep class org.tensorflow.lite.** { *; }
+-dontwarn org.tensorflow.lite.**
 
 # Keep enum names used for DataStore persistence & JSON mapping
 -keepclassmembers enum com.surdoplay.app.data.model.** {

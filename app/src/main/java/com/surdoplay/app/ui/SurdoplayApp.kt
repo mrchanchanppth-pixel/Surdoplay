@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.surdoplay.app.data.model.AppTab
+import com.surdoplay.app.data.model.ScanProgressState
+import com.surdoplay.app.ui.components.ScanningProgressSheet
 import com.surdoplay.app.ui.screens.FingerGuideScreen
 import com.surdoplay.app.ui.screens.HomeScreen
 import com.surdoplay.app.ui.screens.LessonsRoadmapScreen
@@ -56,12 +58,15 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
 
     BackHandler(
         enabled = !showSplash && (
-            state.isSettingsOpen ||
+            state.scanProgressState !is ScanProgressState.Idle ||
+                state.isSettingsOpen ||
                 state.activePlaySheet != PlaySheet.NONE ||
                 state.route != SurdoRoute.MainTab(AppTab.HOME)
             )
     ) {
         when {
+            state.scanProgressState is ScanProgressState.Scanning -> viewModel.cancelActiveScan()
+            state.scanProgressState is ScanProgressState.Error -> viewModel.dismissScanError()
             state.isSettingsOpen -> viewModel.closeSettings()
             state.activePlaySheet != PlaySheet.NONE -> viewModel.cancelPlaySheet()
             state.route is SurdoRoute.FingerGuide -> viewModel.closeFingerGuide()
@@ -128,7 +133,8 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
                                 onSelectTab = viewModel::selectTab,
                                 onToggleFavorite = viewModel::toggleFavoriteSong,
                                 onPlaySong = { song -> viewModel.openUploadScan(song) },
-                                onOpenUploadScan = { viewModel.openUploadScan(null) }
+                                onUploadMediaUri = viewModel::handleUploadedAudioUri,
+                                onDeleteUploadedSong = viewModel::deleteUploadedSong
                             )
                         }
                     }
@@ -192,6 +198,13 @@ fun SurdoplayApp(viewModel: SurdoplayViewModel) {
                     onDone = viewModel::closeSettings
                 )
             }
+
+            // Hybrid AI + DSP Scanning Progress Sheet Overlay
+            ScanningProgressSheet(
+                state = state.scanProgressState,
+                onCancel = viewModel::cancelActiveScan,
+                onDismissError = viewModel::dismissScanError
+            )
 
             // Animated OLED Launch Splash Screen (logo scale/fade + staggered "Surdoplay" letters)
             AnimatedVisibility(

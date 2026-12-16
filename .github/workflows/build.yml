@@ -107,11 +107,13 @@ jobs:
             cp app/build/outputs/apk/release/app-release.apk "$REL_APK"
             echo "Verifying APK signature with apksigner..."
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$REL_APK"
-            echo "Verifying native arm64-v8a Oboe library inside signed release APK..."
+            echo "Verifying native Oboe, TFLite, and Basic Pitch nmp.tflite inside signed release APK..."
             unzip -l "$REL_APK" | grep "lib/arm64-v8a/libsurdoplay_audio.so"
+            unzip -l "$REL_APK" | grep "lib/arm64-v8a/libtensorflowlite_jni.so"
+            unzip -l "$REL_APK" | grep "assets/nmp.tflite"
             APK_SIZE=$(du -h "$REL_APK" | cut -f1)
             echo "publish_apk=$REL_APK" >> "$GITHUB_OUTPUT"
-            echo "release_note=Signed R8-optimized arm64-v8a release APK (v${VER}, ${APK_SIZE}) with native Oboe low-latency audio engine." >> "$GITHUB_OUTPUT"
+            echo "release_note=Signed R8-optimized arm64-v8a release APK (v${VER}, ${APK_SIZE}) with native Oboe low-latency audio & Hybrid DSP + Spotify Basic Pitch AI scanner." >> "$GITHUB_OUTPUT"
           else
             echo "Verifying native arm64-v8a Oboe library inside debug APK..."
             unzip -l "$DBG_APK" | grep "lib/arm64-v8a/libsurdoplay_audio.so"

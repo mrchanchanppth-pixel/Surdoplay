@@ -1,0 +1,14 @@
+Third-Party Open-Source Components Used in Surdoplay:
+
+1. Spotify Basic Pitch (nmp.tflite)
+   Repository: https://github.com/spotify/basic-pitch
+   Copyright 2022-2024 Spotify AB
+   License: Apache License, Version 2.0
+
+2. Google Oboe
+   Repository: https://github.com/google/oboe
+   License: Apache License, Version 2.0
+
+3. TensorFlow Lite
+   Repository: https://github.com/tensorflow/tensorflow
+   License: Apache License, Version 2.0

@@ -146,11 +146,21 @@ data class LessonsBundle(
 )
 
 @Serializable
+data class TimedChord(
+    val startTimeMs: Long,
+    val endTimeMs: Long,
+    val chord: String,
+    val midiNotes: List<Int>
+)
+
+@Serializable
 data class SongNoteEvent(
     val beat: Float,
     val durationBeats: Float,
     val chord: String,
-    val midiNotes: List<Int>
+    val midiNotes: List<Int>,
+    val startTimeMs: Long = 0L,
+    val durationMs: Long = 0L
 )
 
 @Serializable
@@ -166,8 +176,22 @@ data class SongItem(
     val recommendedRhythm: String = "SLOW_BALLAD",
     val isUploaded: Boolean = false,
     val isFavorite: Boolean = false,
+    val detectedKey: String = "",
+    val localAudioPath: String? = null,
+    val waveformBars: List<Float> = emptyList(),
+    val chordTimeline: List<TimedChord> = emptyList(),
     val events: List<SongNoteEvent> = emptyList()
 )
+
+sealed interface ScanProgressState {
+    data object Idle : ScanProgressState
+    data class Scanning(
+        val fileName: String,
+        val stageLabel: String,
+        val progress: Float
+    ) : ScanProgressState
+    data class Error(val message: String) : ScanProgressState
+}
 
 @Serializable
 data class SongsBundle(

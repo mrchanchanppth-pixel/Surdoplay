@@ -11,6 +11,7 @@ import com.surdoplay.app.BuildConfig
 import com.surdoplay.app.audio.AudioEngine
 import com.surdoplay.app.audio.OboeAudioEngineBridge
 import com.surdoplay.app.data.content.ContentOtaRepository
+import com.surdoplay.app.data.content.ScannedSongsRepository
 import com.surdoplay.app.data.model.AppLanguage
 import com.surdoplay.app.data.model.AppTab
 import com.surdoplay.app.data.model.AppUpdateState
@@ -22,12 +23,16 @@ import com.surdoplay.app.data.model.LessonProgressMath
 import com.surdoplay.app.data.model.LessonsBundle
 import com.surdoplay.app.data.model.PianoMath
 import com.surdoplay.app.data.model.RhythmStyle
+import com.surdoplay.app.data.model.ScanProgressState
 import com.surdoplay.app.data.model.SongItem
 import com.surdoplay.app.data.model.SongsBundle
 import com.surdoplay.app.data.model.UserSettings
 import com.surdoplay.app.data.prefs.UserPreferencesRepository
 import com.surdoplay.app.data.reminder.DailyReminderScheduler
 import com.surdoplay.app.data.update.GitHubAppUpdater
+import com.surdoplay.app.scanner.AudioFileDecoder
+import com.surdoplay.app.scanner.BasicPitchScanner
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,6 +68,7 @@ data class SurdoUiState(
     val favoriteSongIds: Set<String> = emptySet(),
     val activeScanSong: SongItem? = null,
     val uploadedAudioLabel: String? = null,
+    val scanProgressState: ScanProgressState = ScanProgressState.Idle,
     val appUpdateState: AppUpdateState = AppUpdateState.Idle,
     val contentOtaState: ContentOtaState = ContentOtaState.Idle(2, "Bundled Offline", ""),
     val statusBanner: String? = null
@@ -72,6 +78,8 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val prefsRepo = UserPreferencesRepository(application)
     private val contentRepo = ContentOtaRepository(application)
+    private val scannedSongsRepo = ScannedSongsRepository(application)
+    private val basicPitchScanner = BasicPitchScanner(application)
     private val appUpdater = GitHubAppUpdater(application)
     val audioEngine: AudioEngine = OboeAudioEngineBridge()
 
@@ -88,6 +96,9 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
 
     private var sheetSnapshotSettings: UserSettings? = null
     private var testChordJob: Job? = null
+    private var scanJob: Job? = null
+    private var catalogSongs: List<SongItem> = emptyList()
+    private var savedUploadedSongs: List<SongItem> = emptyList()
 
     init {
         observeSettings()
@@ -129,15 +140,19 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun loadInitialContent() {
         viewModelScope.launch {
+            savedUploadedSongs = runCatching { scannedSongsRepo.loadAll() }.getOrDefault(emptyList())
             runCatching { contentRepo.loadLocalContent() }
                 .onSuccess { loaded ->
-                    val defaultFavs = loaded.songs.songs.filter { it.isFavorite }.map { it.id }.toSet()
-                    val defaultUpload = loaded.songs.songs.firstOrNull { it.isUploaded }
-                        ?: loaded.songs.songs.firstOrNull()
+                    catalogSongs = loaded.songs.songs
+                    val mergedSongs = mergeSongs(savedUploadedSongs, catalogSongs)
+                    val defaultFavs = mergedSongs.filter { it.isFavorite }.map { it.id }.toSet()
+                    val defaultUpload = savedUploadedSongs.firstOrNull()
+                        ?: mergedSongs.firstOrNull { it.isUploaded }
+                        ?: mergedSongs.firstOrNull()
                     _uiState.update { state ->
                         state.copy(
                             lessons = loaded.lessons,
-                            songs = loaded.songs,
+                            songs = loaded.songs.copy(songs = mergedSongs),
                             favoriteSongIds = state.favoriteSongIds.ifEmpty { defaultFavs },
                             activeScanSong = state.activeScanSong ?: defaultUpload,
                             contentOtaState = ContentOtaState.Idle(
@@ -149,6 +164,11 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
                     }
                 }
         }
+    }
+
+    private fun mergeSongs(uploaded: List<SongItem>, catalog: List<SongItem>): List<SongItem> {
+        val uploadedIds = uploaded.map { it.id }.toSet()
+        return uploaded + catalog.filterNot { it.id in uploadedIds }
     }
 
     fun startAudioEngine() {
@@ -341,38 +361,87 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun handleUploadedAudioUri(uri: Uri) {
-        val resolver = getApplication<Application>().contentResolver
-        var fileName = "Your Song (Uploaded)"
-        resolver.query(uri, null, null, null, null)?.use { cursor ->
-            val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (idx >= 0 && cursor.moveToFirst()) {
-                fileName = cursor.getString(idx)?.substringBeforeLast('.') ?: fileName
+        if (_uiState.value.scanProgressState is ScanProgressState.Scanning) return
+        stopAllAudioAndRhythm()
+        val fileName = AudioFileDecoder.resolveFileName(getApplication(), uri)
+        scanJob?.cancel()
+        scanJob = viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    scanProgressState = ScanProgressState.Scanning(
+                        fileName = fileName,
+                        stageLabel = "Extracting audio...",
+                        progress = 0.03f
+                    )
+                )
+            }
+            runCatching {
+                basicPitchScanner.scanUri(uri) { stage, progress ->
+                    _uiState.update {
+                        it.copy(
+                            scanProgressState = ScanProgressState.Scanning(
+                                fileName = fileName,
+                                stageLabel = stage,
+                                progress = progress
+                            )
+                        )
+                    }
+                }
+            }.onSuccess { scannedSong ->
+                savedUploadedSongs = scannedSongsRepo.saveSong(scannedSong)
+                val merged = mergeSongs(savedUploadedSongs, catalogSongs)
+                _uiState.update { state ->
+                    state.copy(
+                        songs = state.songs.copy(songs = merged),
+                        activeScanSong = scannedSong,
+                        uploadedAudioLabel = scannedSong.title,
+                        scanProgressState = ScanProgressState.Idle,
+                        route = SurdoRoute.UploadScan(scannedSong.id),
+                        statusBanner = "Scanned \"${scannedSong.title}\" • ${scannedSong.detectedKey} • ${scannedSong.bpm} BPM (${scannedSong.events.size} note events)"
+                    )
+                }
+            }.onFailure { err ->
+                if (err is CancellationException) {
+                    _uiState.update { it.copy(scanProgressState = ScanProgressState.Idle) }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            scanProgressState = ScanProgressState.Error(
+                                err.message ?: "Unable to decode or transcribe selected media file."
+                            )
+                        )
+                    }
+                }
             }
         }
-        val baseDemo = _uiState.value.songs.songs.firstOrNull { it.isUploaded }
-            ?: _uiState.value.songs.songs.firstOrNull()
-        val placeholderSong = (baseDemo ?: SongItem(
-            id = "custom_upload",
-            title = fileName,
-            artist = "Uploaded Audio • Placeholder Chords",
-            chords = listOf("C", "G", "Am", "F"),
-            bpm = 72
-        )).copy(
-            id = "uploaded_${System.currentTimeMillis()}",
-            title = fileName,
-            artist = "Uploaded • Demo Chords",
-            isUploaded = true
-        )
-        _uiState.update { state ->
-            val updatedSongs = state.songs.copy(
-                songs = listOf(placeholderSong) + state.songs.songs.filterNot { it.id == placeholderSong.id }
-            )
-            state.copy(
-                songs = updatedSongs,
-                activeScanSong = placeholderSong,
-                uploadedAudioLabel = fileName,
-                statusBanner = "Loaded \"$fileName\" with placeholder chord map."
-            )
+    }
+
+    fun cancelActiveScan() {
+        scanJob?.cancel()
+        scanJob = null
+        _uiState.update { it.copy(scanProgressState = ScanProgressState.Idle) }
+    }
+
+    fun dismissScanError() {
+        _uiState.update { it.copy(scanProgressState = ScanProgressState.Idle) }
+    }
+
+    fun deleteUploadedSong(songId: String) {
+        viewModelScope.launch {
+            savedUploadedSongs = scannedSongsRepo.deleteSong(songId)
+            val merged = mergeSongs(savedUploadedSongs, catalogSongs)
+            _uiState.update { state ->
+                val nextActive = if (state.activeScanSong?.id == songId) {
+                    savedUploadedSongs.firstOrNull() ?: merged.firstOrNull()
+                } else {
+                    state.activeScanSong
+                }
+                state.copy(
+                    songs = state.songs.copy(songs = merged),
+                    activeScanSong = nextActive,
+                    favoriteSongIds = state.favoriteSongIds - songId
+                )
+            }
         }
     }
 
@@ -556,10 +625,12 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
             _uiState.update { it.copy(contentOtaState = ContentOtaState.Syncing) }
             runCatching { contentRepo.syncFromGitHub(forceRefresh = true) }
                 .onSuccess { result ->
+                    catalogSongs = result.content.songs.songs
+                    val merged = mergeSongs(savedUploadedSongs, catalogSongs)
                     _uiState.update { state ->
                         state.copy(
                             lessons = result.content.lessons,
-                            songs = result.content.songs,
+                            songs = result.content.songs.copy(songs = merged),
                             contentOtaState = ContentOtaState.Synced(
                                 version = result.content.manifest.contentVersion,
                                 message = result.message,
@@ -664,6 +735,7 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
     override fun onCleared() {
         super.onCleared()
         testChordJob?.cancel()
+        scanJob?.cancel()
         audioEngine.stop()
     }
 }
