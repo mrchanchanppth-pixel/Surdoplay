@@ -93,8 +93,8 @@ class Stage4ScannerMathTest {
             result.keyName == "C Major" || result.keyName == "A Minor"
         )
 
-        // BPM within musical range around 120 BPM
-        assertTrue("Expected BPM in 60..180, got ${result.bpm}", result.bpm in 60..180)
+        // BPM accurately locks onto ~120 BPM via harmonic comb autocorrelation
+        assertTrue("Expected BPM near 120, got ${result.bpm}", result.bpm in 115..125)
 
         // Chord timeline should contain C, G, Am, F cleanly
         val labels = result.chords.map { it.label }.toSet()

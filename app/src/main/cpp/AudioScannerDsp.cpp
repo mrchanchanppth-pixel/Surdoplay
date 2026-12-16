@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <numeric>
+#include <utility>
 
 namespace surdoplay {
 
@@ -115,7 +116,7 @@ std::vector<ChordTemplate> buildChordTemplates() {
             t.quality = q;
             t.weights.fill(0.0f);
             float sq = 0.0f;
-            for (auto& [iv, w] : kQualities[q]) {
+            for (const auto& [iv, w] : kQualities[q]) {
                 t.weights[(r + iv) % 12] = w;
                 sq += w * w;
             }
@@ -144,6 +145,7 @@ bool isChordDiatonic(int32_t root, int32_t quality, int32_t keyRoot, int32_t key
 int32_t estimateBpm(const float* onsets, int32_t numFrames, float frameDurationMs) {
     if (numFrames < 64 || frameDurationMs <= 0.1f) return 100;
 
+    // Log-compressed onset flux prevents heavy downbeat chords from drowning out beats
     std::vector<float> flux(numFrames, 0.0f);
     double sumFlux = 0.0;
     for (int32_t t = 0; t < numFrames; ++t) {
@@ -152,13 +154,24 @@ int32_t estimateBpm(const float* onsets, int32_t numFrames, float frameDurationM
         for (int32_t p = 0; p < kNumPitches; ++p) {
             if (row[p] > 0.15f) e += row[p];
         }
-        flux[t] = e;
-        sumFlux += e;
+        float compressed = std::log1p(e * 3.0f);
+        flux[t] = compressed;
+        sumFlux += compressed;
     }
     float meanFlux = static_cast<float>(sumFlux / numFrames);
     for (float& v : flux) v -= meanFlux;
 
-    // Search lags from 60 BPM to 180 BPM
+    auto autocorrelation = [&](int32_t lag) -> double {
+        if (lag <= 0 || lag >= numFrames - 8) return 0.0;
+        double corr = 0.0;
+        int32_t count = numFrames - lag;
+        for (int32_t t = 0; t < count; ++t) {
+            corr += static_cast<double>(flux[t]) * static_cast<double>(flux[t + lag]);
+        }
+        return corr / static_cast<double>(count);
+    };
+
+    // Search lags from 60 BPM to 180 BPM with harmonic comb + perceptual prior around 112 BPM
     int32_t minLag = std::max(1, static_cast<int32_t>(std::round(60000.0f / (180.0f * frameDurationMs))));
     int32_t maxLag = std::min(numFrames / 2, static_cast<int32_t>(std::round(60000.0f / (60.0f * frameDurationMs))));
     if (maxLag <= minLag) return 100;
@@ -167,18 +180,13 @@ int32_t estimateBpm(const float* onsets, int32_t numFrames, float frameDurationM
     double bestScore = -1e18;
 
     for (int32_t lag = minLag; lag <= maxLag; ++lag) {
-        double corr = 0.0;
-        int32_t count = numFrames - lag;
-        for (int32_t t = 0; t < count; ++t) {
-            corr += static_cast<double>(flux[t]) * static_cast<double>(flux[t + lag]);
-        }
-        corr /= static_cast<double>(count);
-
-        // Mild perceptual Gaussian prior around 108 BPM to avoid 2x/0.5x octave confusion
+        double comb = autocorrelation(lag) +
+                      0.50 * autocorrelation(lag * 2) +
+                      0.25 * autocorrelation(lag * 3);
         float candidateBpm = 60000.0f / (static_cast<float>(lag) * frameDurationMs);
-        float logDist = std::log2(candidateBpm / 108.0f);
-        double prior = std::exp(-0.5 * static_cast<double>(logDist * logDist) / (0.65 * 0.65));
-        double score = corr * (0.65 + 0.35 * prior);
+        float logDist = std::log2(candidateBpm / 112.0f);
+        double prior = std::exp(-0.5 * static_cast<double>(logDist * logDist) / (0.55 * 0.55));
+        double score = comb * (0.45 + 0.55 * prior);
         if (score > bestScore) {
             bestScore = score;
             bestLag = lag;
@@ -195,7 +203,14 @@ void AudioScannerDsp::preprocessAudio(float* samples, int32_t length, float samp
     if (!samples || length <= 0) return;
     if (sampleRate < 8000.0f) sampleRate = 22050.0f;
 
-    // 1. 65 Hz High-Pass Filter (attenuates kick sub-bass & DC offset)
+    // 0. Remove global DC offset first so HPF has zero t=0 step-response spike
+    double dcSum = 0.0;
+    for (int32_t i = 0; i < length; ++i) {
+        dcSum += static_cast<double>(samples[i]);
+    }
+    float dcMean = static_cast<float>(dcSum / static_cast<double>(length));
+
+    // 1. 65 Hz High-Pass Filter (attenuates kick sub-bass & rumble)
     Biquad hpf = makeButterworthHpf(65.0f, sampleRate);
     // 2. 4200 Hz Low-Pass Filter (attenuates cymbal/hi-hat splash & hiss)
     Biquad lpf = makeButterworthLpf(4200.0f, sampleRate);
@@ -204,7 +219,7 @@ void AudioScannerDsp::preprocessAudio(float* samples, int32_t length, float samp
     float peak = 0.0f;
 
     for (int32_t i = 0; i < length; ++i) {
-        float y = lpf.process(hpf.process(samples[i]));
+        float y = lpf.process(hpf.process(samples[i] - dcMean));
         samples[i] = y;
         sumSq += static_cast<double>(y) * static_cast<double>(y);
         float a = std::fabs(y);
@@ -359,7 +374,8 @@ ScanPostProcessResult AudioScannerDsp::postprocessActivations(
     // 4. Beat-Synchronous Weighted Chromagram + Chord Templates + Hysteresis Smoothing
     float totalDurationMs = static_cast<float>(numFrames) * frameDurationMs;
     float beatMs = 60000.0f / static_cast<float>(result.bpm);
-    float chordGridMs = beatMs * 2.0f; // 2-beat harmonic windows for clean musical changes
+    // Adaptive harmonic window (~630..1260 ms): 1 beat on slow ballads, 2 beats on upbeat songs
+    float chordGridMs = (result.bpm < 95) ? beatMs : (beatMs * 2.0f);
     int32_t numWindows = std::max(1, static_cast<int32_t>(std::ceil(totalDurationMs / chordGridMs)));
 
     const auto templates = buildChordTemplates();

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Version tag to publish (e.g. v1.3.0). Defaults to v1.3.<run_number>."
+        description: "Version tag to publish (e.g. v1.4.0). Defaults to v1.4.<run_number>."
         required: false
         default: ""
 
@@ -54,7 +54,7 @@ jobs:
           elif [[ -n "${{ github.event.inputs.release_tag }}" ]]; then
             RAW_TAG="${{ github.event.inputs.release_tag }}"
           else
-            RAW_TAG="v1.3.${{ github.run_number }}"
+            RAW_TAG="v1.4.${{ github.run_number }}"
           fi
           CLEAN_VER="${RAW_TAG#v}"
           echo "tag=${RAW_TAG}" >> "$GITHUB_OUTPUT"

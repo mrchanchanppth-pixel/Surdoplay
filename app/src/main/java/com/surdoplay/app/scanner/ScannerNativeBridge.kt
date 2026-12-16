@@ -7,6 +7,7 @@ import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.ln
+import kotlin.math.ln1p
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -186,6 +187,11 @@ object ScannerMathKotlin {
         if (samples.isEmpty()) return
         val sr = if (sampleRate < 8000f) 22050f else sampleRate
 
+        // Remove global DC offset first so HPF has zero t=0 step-response spike
+        var dcSum = 0.0
+        for (i in samples.indices) dcSum += samples[i]
+        val dcMean = (dcSum / samples.size).toFloat()
+
         // 65 Hz Butterworth HPF + 4200 Hz Butterworth LPF
         val hpf = makeBiquad(65f, sr, highPass = true)
         val lpf = makeBiquad(4200f, sr, highPass = false)
@@ -193,7 +199,7 @@ object ScannerMathKotlin {
         var sumSq = 0.0
         var peak = 0f
         for (i in samples.indices) {
-            val y = lpf.process(hpf.process(samples[i]))
+            val y = lpf.process(hpf.process(samples[i] - dcMean))
             samples[i] = y
             sumSq += y * y
             val a = abs(y)
@@ -300,7 +306,8 @@ object ScannerMathKotlin {
         }
 
         val totalMs = numFrames * frameDurationMs
-        val chordGridMs = (60000f / bpm) * 2f
+        val beatMs = 60000f / bpm
+        val chordGridMs = if (bpm < 95) beatMs else beatMs * 2f
         val numWindows = max(1, ceil(totalMs / chordGridMs).toInt())
         val templates = buildTemplates()
         val chords = mutableListOf<DetectedChord>()
@@ -419,11 +426,20 @@ object ScannerMathKotlin {
                 val v = onsets[base + p]
                 if (v > 0.15f) e += v
             }
-            flux[t] = e
-            sum += e
+            val compressed = ln1p((e * 3f).toDouble()).toFloat()
+            flux[t] = compressed
+            sum += compressed
         }
         val mean = (sum / numFrames).toFloat()
         for (t in flux.indices) flux[t] -= mean
+
+        fun acf(lag: Int): Double {
+            if (lag <= 0 || lag >= numFrames - 8) return 0.0
+            var corr = 0.0
+            val count = numFrames - lag
+            for (t in 0 until count) corr += flux[t] * flux[t + lag]
+            return corr / count
+        }
 
         val minLag = max(1, (60000f / (180f * frameDurationMs)).roundToInt())
         val maxLag = min(numFrames / 2, (60000f / (60f * frameDurationMs)).roundToInt())
@@ -432,14 +448,11 @@ object ScannerMathKotlin {
         var bestLag = (minLag + maxLag) / 2
         var bestScore = -1e18
         for (lag in minLag..maxLag) {
-            var corr = 0.0
-            val count = numFrames - lag
-            for (t in 0 until count) corr += flux[t] * flux[t + lag]
-            corr /= count
+            val comb = acf(lag) + 0.50 * acf(lag * 2) + 0.25 * acf(lag * 3)
             val candBpm = 60000f / (lag * frameDurationMs)
-            val logDist = ln((candBpm / 108f).toDouble()) / ln(2.0)
-            val prior = exp(-0.5 * logDist * logDist / (0.65 * 0.65))
-            val score = corr * (0.65 + 0.35 * prior)
+            val logDist = ln((candBpm / 112f).toDouble()) / ln(2.0)
+            val prior = exp(-0.5 * logDist * logDist / (0.55 * 0.55))
+            val score = comb * (0.45 + 0.55 * prior)
             if (score > bestScore) { bestScore = score; bestLag = lag }
         }
         return (60000f / (bestLag * frameDurationMs)).roundToInt().coerceIn(60, 180)

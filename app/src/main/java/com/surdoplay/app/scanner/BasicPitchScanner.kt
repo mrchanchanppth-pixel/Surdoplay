@@ -117,8 +117,8 @@ class BasicPitchScanner(private val context: Context) {
         val interpreter = Interpreter(modelBuffer, options)
         var writtenFrames = 0
         try {
-            val inputs = mapOf<String, Any>(INPUT_KEY to inputByteBuf)
-            val outputs = mapOf<String, Any>(
+            val inputs = hashMapOf<String, Any>(INPUT_KEY to inputByteBuf)
+            val outputs = hashMapOf<String, Any>(
                 OUTPUT_ONSET_KEY to onsetByteBuf,
                 OUTPUT_NOTE_KEY to noteByteBuf,
                 OUTPUT_CONTOUR_KEY to contourByteBuf
