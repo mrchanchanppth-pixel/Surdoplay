@@ -103,8 +103,19 @@ class Stage3SettingsAndStringsTest {
             en.slowTempoLabel to km.slowTempoLabel,
             en.normalTempoLabel to km.normalTempoLabel,
             en.accuracyLabel to km.accuracyLabel,
-            en.trackCompleteLabel to km.trackCompleteLabel
+            en.trackCompleteLabel to km.trackCompleteLabel,
+            en.arrangementEasy to km.arrangementEasy,
+            en.arrangementBallad to km.arrangementBallad,
+            en.arrangementFull to km.arrangementFull,
+            en.pianoOnlyAudio to km.pianoOnlyAudio,
+            en.originalAudio to km.originalAudio
         )
+
+        assertEquals("Easy", en.arrangementEasy)
+        assertEquals("Ballad", en.arrangementBallad)
+        assertEquals("Full", en.arrangementFull)
+        assertEquals("Piano Only", en.pianoOnlyAudio)
+        assertEquals("Original Audio", en.originalAudio)
 
         allNewPairs.forEach { (enValue, kmValue) ->
             assertTrue("Expected non-blank English localization string", enValue.isNotBlank())

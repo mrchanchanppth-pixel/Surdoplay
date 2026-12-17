@@ -3,7 +3,6 @@ package com.surdoplay.app.scanner
 import android.content.Context
 import android.net.Uri
 import com.surdoplay.app.data.model.SongItem
-import com.surdoplay.app.data.model.SongNoteEvent
 import com.surdoplay.app.data.model.TimedChord
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -75,17 +74,18 @@ class BasicPitchScanner(private val context: Context) {
         currentCoroutineContext().ensureActive()
 
         // Step C: Native C++ Post-Processing (Ghost Filter, BPM, Key/Scale, Smoothed Chord Timeline)
-        onStageProgress("Building chord timeline...", 0.90f)
+        onStageProgress("Building chord timeline...", 0.88f)
         val analysis = ScannerNativeBridge.postprocessActivations(
             onsets = allOnsets,
             frames = allFrames,
             numFrames = totalValidFrames,
             frameDurationMs = FRAME_DURATION_MS
         )
-        onStageProgress("Building chord timeline...", 0.98f)
 
+        // Stage 3: Smart Piano Arranger (caches Easy, Ballad, and Full modes per song)
+        onStageProgress("Arranging piano tracks...", 0.95f)
         buildSongItem(decoded, analysis).also {
-            onStageProgress("Building chord timeline...", 1.0f)
+            onStageProgress("Arranging piano tracks...", 1.0f)
         }
     }
 
@@ -204,7 +204,6 @@ class BasicPitchScanner(private val context: Context) {
         analysis: ScanAnalysisResult
     ): SongItem {
         val bpm = analysis.bpm.coerceIn(60, 180)
-        val msPerBeat = 60000f / bpm.toFloat()
 
         val timedChords = analysis.chords.map { seg ->
             TimedChord(
@@ -222,54 +221,24 @@ class BasicPitchScanner(private val context: Context) {
             .take(8)
             .ifEmpty { listOf("C", "G", "Am", "F") }
 
-        // Group closely-aligned transcribed notes (within 45 ms) into falling-note events
-        val groupedEvents = mutableListOf<SongNoteEvent>()
-        val sortedNotes = analysis.notes.sortedBy { it.startTimeMs }
-        var i = 0
-        while (i < sortedNotes.size) {
-            val anchor = sortedNotes[i]
-            val chordLabel = timedChords.firstOrNull {
-                anchor.startTimeMs >= it.startTimeMs && anchor.startTimeMs <= it.endTimeMs
-            }?.chord ?: summaryChords.first()
+        val totalDurationMs = max(
+            decoded.durationSeconds * 1000f,
+            analysis.notes.maxOfOrNull { it.startTimeMs + it.durationMs } ?: 16000f
+        )
 
-            val clusterMidi = linkedSetOf(anchor.midi)
-            var maxDur = anchor.durationMs
-            var j = i + 1
-            while (j < sortedNotes.size && sortedNotes[j].startTimeMs - anchor.startTimeMs <= 45f) {
-                clusterMidi += sortedNotes[j].midi
-                if (sortedNotes[j].durationMs > maxDur) maxDur = sortedNotes[j].durationMs
-                j++
-            }
-
-            groupedEvents += SongNoteEvent(
-                beat = anchor.startTimeMs / msPerBeat,
-                durationBeats = max(0.25f, maxDur / msPerBeat),
-                chord = chordLabel,
-                midiNotes = clusterMidi.toList(),
-                startTimeMs = anchor.startTimeMs.toLong(),
-                durationMs = maxDur.toLong().coerceAtLeast(80L)
-            )
-            i = j
-        }
-
-        // Fallback to chord voicing events if audio had very sparse melodic notes
-        val finalEvents = groupedEvents.ifEmpty {
-            timedChords.map { tc ->
-                SongNoteEvent(
-                    beat = tc.startTimeMs / msPerBeat,
-                    durationBeats = max(1f, (tc.endTimeMs - tc.startTimeMs) / msPerBeat),
-                    chord = tc.chord,
-                    midiNotes = tc.midiNotes,
-                    startTimeMs = tc.startTimeMs,
-                    durationMs = max(250L, tc.endTimeMs - tc.startTimeMs)
-                )
-            }
-        }
+        // Stage 3: Smart Piano Arranger generates Easy, Ballad, and Full modes once on upload
+        val arranged = SmartPianoArranger.arrange(
+            rawNotes = analysis.notes,
+            timedChords = timedChords,
+            summaryChords = summaryChords,
+            bpm = bpm,
+            totalDurationMs = totalDurationMs
+        )
 
         return SongItem(
             id = decoded.songId,
             title = decoded.displayTitle,
-            artist = "AI Scanned • ${analysis.keyName}",
+            artist = MediaTitleFormatter.formatArtist(decoded.metadataArtist, analysis.keyName),
             chords = summaryChords,
             bpm = bpm,
             durationSeconds = decoded.durationSeconds,
@@ -282,7 +251,10 @@ class BasicPitchScanner(private val context: Context) {
             localAudioPath = decoded.localFilePath,
             waveformBars = decoded.waveformBars,
             chordTimeline = timedChords,
-            events = finalEvents
+            events = arranged.fullEvents,
+            defaultArrangement = arranged.defaultMode,
+            easyEvents = arranged.easyEvents,
+            balladEvents = arranged.balladEvents
         )
     }
 }

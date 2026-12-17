@@ -97,7 +97,12 @@ data class SurdoStrings(
     val slowTempoLabel: String,
     val normalTempoLabel: String,
     val accuracyLabel: String,
-    val trackCompleteLabel: String
+    val trackCompleteLabel: String,
+    val arrangementEasy: String,
+    val arrangementBallad: String,
+    val arrangementFull: String,
+    val pianoOnlyAudio: String,
+    val originalAudio: String
 )
 
 object SurdoLocalization {
@@ -195,7 +200,12 @@ object SurdoLocalization {
         slowTempoLabel = "70% Slow",
         normalTempoLabel = "100% Tempo",
         accuracyLabel = "Accuracy",
-        trackCompleteLabel = "Track Complete"
+        trackCompleteLabel = "Track Complete",
+        arrangementEasy = "Easy",
+        arrangementBallad = "Ballad",
+        arrangementFull = "Full",
+        pianoOnlyAudio = "Piano Only",
+        originalAudio = "Original Audio"
     )
 
     val Khmer = SurdoStrings(
@@ -292,7 +302,12 @@ object SurdoLocalization {
         slowTempoLabel = "70% យឺត",
         normalTempoLabel = "100% ធម្មតា",
         accuracyLabel = "ភាពត្រឹមត្រូវ",
-        trackCompleteLabel = "បញ្ចប់ផ្នែកនេះហើយ"
+        trackCompleteLabel = "បញ្ចប់ផ្នែកនេះហើយ",
+        arrangementEasy = "ងាយស្រួល",
+        arrangementBallad = "បាឡាដ",
+        arrangementFull = "ពេញ",
+        pianoOnlyAudio = "សំឡេងព្យាណូ",
+        originalAudio = "សំឡេងដើម"
     )
 
     fun forLanguage(language: AppLanguage): SurdoStrings = when (language) {

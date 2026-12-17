@@ -192,14 +192,38 @@ object ScannerMathKotlin {
         for (i in samples.indices) dcSum += samples[i]
         val dcMean = (dcSum / samples.size).toFloat()
 
-        // 65 Hz Butterworth HPF + 4200 Hz Butterworth LPF
-        val hpf = makeBiquad(65f, sr, highPass = true)
-        val lpf = makeBiquad(4200f, sr, highPass = false)
+        // Tightened melodic bandpass: 80 Hz HPF + 2800 Hz LPF
+        val hpf = makeBiquad(80f, sr, highPass = true)
+        val lpf = makeBiquad(2800f, sr, highPass = false)
+
+        // Gentle transient/percussion suppression via fast (4 ms) vs slow (38 ms) envelope followers
+        val alphaFast = (1.0 - exp(-1.0 / (0.004 * sr))).toFloat()
+        val alphaSlow = (1.0 - exp(-1.0 / (0.038 * sr))).toFloat()
+        val alphaAttack = (1.0 - exp(-1.0 / (0.0025 * sr))).toFloat()
+        val alphaRelease = (1.0 - exp(-1.0 / (0.025 * sr))).toFloat()
+        var fastEnv = 0f
+        var slowEnv = 0f
+        var transientGain = 1f
 
         var sumSq = 0.0
         var peak = 0f
         for (i in samples.indices) {
-            val y = lpf.process(hpf.process(samples[i] - dcMean))
+            var y = lpf.process(hpf.process(samples[i] - dcMean))
+            val absY = abs(y)
+
+            fastEnv += alphaFast * (absY - fastEnv)
+            slowEnv += alphaSlow * (absY - slowEnv)
+
+            val targetGain = if (fastEnv > 0.045f && fastEnv > slowEnv * 2.25f) {
+                val excess = fastEnv / (slowEnv * 2.25f + 1e-5f)
+                (1f / sqrt(excess)).coerceIn(0.42f, 1f)
+            } else {
+                1f
+            }
+            val gainCoeff = if (targetGain < transientGain) alphaAttack else alphaRelease
+            transientGain += gainCoeff * (targetGain - transientGain)
+
+            y *= transientGain
             samples[i] = y
             sumSq += y * y
             val a = abs(y)
@@ -235,8 +259,8 @@ object ScannerMathKotlin {
                 val oNext = onsets[(t + 1) * NUM_PITCHES + p]
                 val fPrev = frames[(t - 1) * NUM_PITCHES + p]
                 val fCurr = frames[t * NUM_PITCHES + p]
-                val effOnset = max(oCurr, max(0f, fCurr - fPrev) * 0.85f)
-                val isPeak = effOnset >= 0.44f && oCurr >= oPrev - 0.02f && oCurr >= oNext - 0.02f
+                val effOnset = max(oCurr, max(0f, fCurr - fPrev) * 0.78f)
+                val isPeak = effOnset >= 0.54f && oCurr >= oPrev - 0.02f && oCurr >= oNext - 0.02f
                 if (!isPeak) {
                     t++
                     continue
@@ -249,10 +273,10 @@ object ScannerMathKotlin {
                 while (endFrame < numFrames) {
                     val fVal = frames[endFrame * NUM_PITCHES + p]
                     val oVal = onsets[endFrame * NUM_PITCHES + p]
-                    if (endFrame > startFrame + 6 && oVal >= 0.52f &&
+                    if (endFrame > startFrame + 6 && oVal >= 0.62f &&
                         oVal >= onsets[(endFrame - 1) * NUM_PITCHES + p]
                     ) break
-                    if (fVal >= 0.28f) {
+                    if (fVal >= 0.36f) {
                         dipCount = 0
                         confSum += fVal
                         confCount++
@@ -267,7 +291,7 @@ object ScannerMathKotlin {
                 }
                 val durationMs = (endFrame - startFrame) * frameDurationMs
                 val meanConf = confSum / max(1, confCount)
-                if (durationMs >= 80f && meanConf >= 0.30f) {
+                if (durationMs >= 100f && meanConf >= 0.38f) {
                     rawNotes += TranscribedNote(
                         midi = p + MIDI_OFFSET,
                         startTimeMs = startFrame * frameDurationMs,

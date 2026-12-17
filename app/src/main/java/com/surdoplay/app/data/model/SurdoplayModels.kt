@@ -193,6 +193,13 @@ data class LessonsBundle(
 }
 
 @Serializable
+enum class ArrangementMode {
+    EASY,
+    BALLAD,
+    FULL
+}
+
+@Serializable
 data class TimedChord(
     val startTimeMs: Long,
     val endTimeMs: Long,
@@ -207,7 +214,9 @@ data class SongNoteEvent(
     val chord: String,
     val midiNotes: List<Int>,
     val startTimeMs: Long = 0L,
-    val durationMs: Long = 0L
+    val durationMs: Long = 0L,
+    val leftHandMidiNotes: List<Int> = emptyList(),
+    val rightHandMidiNotes: List<Int> = emptyList()
 )
 
 @Serializable
@@ -227,7 +236,10 @@ data class SongItem(
     val localAudioPath: String? = null,
     val waveformBars: List<Float> = emptyList(),
     val chordTimeline: List<TimedChord> = emptyList(),
-    val events: List<SongNoteEvent> = emptyList()
+    val events: List<SongNoteEvent> = emptyList(),
+    val defaultArrangement: ArrangementMode = ArrangementMode.EASY,
+    val easyEvents: List<SongNoteEvent> = emptyList(),
+    val balladEvents: List<SongNoteEvent> = emptyList()
 )
 
 sealed interface ScanProgressState {

@@ -210,16 +210,38 @@ void AudioScannerDsp::preprocessAudio(float* samples, int32_t length, float samp
     }
     float dcMean = static_cast<float>(dcSum / static_cast<double>(length));
 
-    // 1. 65 Hz High-Pass Filter (attenuates kick sub-bass & rumble)
-    Biquad hpf = makeButterworthHpf(65.0f, sampleRate);
-    // 2. 4200 Hz Low-Pass Filter (attenuates cymbal/hi-hat splash & hiss)
-    Biquad lpf = makeButterworthLpf(4200.0f, sampleRate);
+    // 1. Tightened melodic bandpass: 80 Hz HPF (sub-bass/kick) + 2800 Hz LPF (hi-hat/noise hiss)
+    Biquad hpf = makeButterworthHpf(80.0f, sampleRate);
+    Biquad lpf = makeButterworthLpf(2800.0f, sampleRate);
+
+    // 2. Gentle transient/percussion suppression via fast (4 ms) vs slow (38 ms) envelope followers
+    const float alphaFast = 1.0f - std::exp(-1.0f / (0.004f * sampleRate));
+    const float alphaSlow = 1.0f - std::exp(-1.0f / (0.038f * sampleRate));
+    const float alphaAttack = 1.0f - std::exp(-1.0f / (0.0025f * sampleRate));
+    const float alphaRelease = 1.0f - std::exp(-1.0f / (0.025f * sampleRate));
+    float fastEnv = 0.0f;
+    float slowEnv = 0.0f;
+    float transientGain = 1.0f;
 
     double sumSq = 0.0;
     float peak = 0.0f;
 
     for (int32_t i = 0; i < length; ++i) {
         float y = lpf.process(hpf.process(samples[i] - dcMean));
+        float absY = std::fabs(y);
+
+        fastEnv += alphaFast * (absY - fastEnv);
+        slowEnv += alphaSlow * (absY - slowEnv);
+
+        float targetGain = 1.0f;
+        if (fastEnv > 0.045f && fastEnv > slowEnv * 2.25f) {
+            float excess = fastEnv / (slowEnv * 2.25f + 1e-5f);
+            targetGain = std::clamp(1.0f / std::sqrt(excess), 0.42f, 1.0f);
+        }
+        float gainCoeff = (targetGain < transientGain) ? alphaAttack : alphaRelease;
+        transientGain += gainCoeff * (targetGain - transientGain);
+
+        y *= transientGain;
         samples[i] = y;
         sumSq += static_cast<double>(y) * static_cast<double>(y);
         float a = std::fabs(y);
@@ -253,11 +275,11 @@ ScanPostProcessResult AudioScannerDsp::postprocessActivations(
     // 1. Estimate BPM from onset activation flux autocorrelation
     result.bpm = estimateBpm(onsets, numFrames, frameDurationMs);
 
-    // 2. Polyphonic Note Extraction with inferred onsets + ghost filtering
-    constexpr float kOnsetThresh = 0.44f;
-    constexpr float kFrameThresh = 0.28f;
-    constexpr float kMinDurationMs = 80.0f;
-    constexpr float kMinConfidence = 0.30f;
+    // 2. Polyphonic Note Extraction with raised thresholds to reject faint reverb bleed & vibrato artifacts
+    constexpr float kOnsetThresh = 0.54f;
+    constexpr float kFrameThresh = 0.36f;
+    constexpr float kMinDurationMs = 100.0f;
+    constexpr float kMinConfidence = 0.38f;
 
     std::vector<TranscribedNote> rawNotes;
     rawNotes.reserve(static_cast<size_t>(numFrames / 2));
@@ -272,7 +294,7 @@ ScanPostProcessResult AudioScannerDsp::postprocessActivations(
             float fCurr = frames[t * kNumPitches + p];
 
             // Combine explicit Basic Pitch onset with steep positive frame energy jump
-            float inferredJump = std::max(0.0f, fCurr - fPrev) * 0.85f;
+            float inferredJump = std::max(0.0f, fCurr - fPrev) * 0.78f;
             float effOnset = std::max(oCurr, inferredJump);
 
             bool isPeak = (effOnset >= kOnsetThresh) && (oCurr >= oPrev - 0.02f) && (oCurr >= oNext - 0.02f);

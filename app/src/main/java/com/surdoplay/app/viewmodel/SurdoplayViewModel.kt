@@ -398,7 +398,7 @@ class SurdoplayViewModel(application: Application) : AndroidViewModel(applicatio
                         uploadedAudioLabel = scannedSong.title,
                         scanProgressState = ScanProgressState.Idle,
                         route = SurdoRoute.UploadScan(scannedSong.id),
-                        statusBanner = "Scanned \"${scannedSong.title}\" • ${scannedSong.detectedKey} • ${scannedSong.bpm} BPM (${scannedSong.events.size} note events)"
+                        statusBanner = "Scanned \"${scannedSong.title}\" • ${scannedSong.detectedKey} • ${scannedSong.bpm} BPM"
                     )
                 }
             }.onFailure { err ->

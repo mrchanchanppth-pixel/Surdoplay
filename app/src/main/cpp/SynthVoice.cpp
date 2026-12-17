@@ -46,31 +46,34 @@ void SynthVoice::noteOn(int32_t midiNote, float velocity, InstrumentType instrum
 
     switch (instrument_) {
         case InstrumentType::GRAND_PIANO: {
-            attackRate_ = 1.0f / (0.0028f * sampleRate_);
-            float decayTimeSec = 2.6f / pitchDecayScale;
+            attackRate_ = 1.0f / (0.0034f * sampleRate_);
+            // Expressive warm sustain & smooth acoustic damper release tail (longer on bass strings)
+            float decayTimeSec = 3.4f / pitchDecayScale;
             decayCoeff_ = std::exp(-1.0f / (decayTimeSec * sampleRate_));
-            brightDecayCoeff_ = std::exp(-1.0f / ((0.38f / pitchDecayScale) * sampleRate_));
-            releaseCoeff_ = std::exp(-1.0f / (0.14f * sampleRate_));
-            hammerEnv_ = 0.28f * velocity_;
+            brightDecayCoeff_ = std::exp(-1.0f / ((0.46f / pitchDecayScale) * sampleRate_));
+            float releaseTimeSec = (midiNote < 60) ? 0.42f : 0.30f;
+            releaseCoeff_ = std::exp(-1.0f / (releaseTimeSec * sampleRate_));
+            hammerEnv_ = 0.24f * velocity_;
             hammerDecayCoeff_ = std::exp(-1.0f / (0.0045f * sampleRate_));
             break;
         }
         case InstrumentType::ELECTRIC_PIANO: {
             attackRate_ = 1.0f / (0.0045f * sampleRate_);
-            float decayTimeSec = 3.2f / std::sqrt(pitchDecayScale);
+            float decayTimeSec = 3.5f / std::sqrt(pitchDecayScale);
             decayCoeff_ = std::exp(-1.0f / (decayTimeSec * sampleRate_));
-            brightDecayCoeff_ = std::exp(-1.0f / (0.24f * sampleRate_));
-            releaseCoeff_ = std::exp(-1.0f / (0.18f * sampleRate_));
-            hammerEnv_ = 0.16f * velocity_;
+            brightDecayCoeff_ = std::exp(-1.0f / (0.28f * sampleRate_));
+            float releaseTimeSec = (midiNote < 60) ? 0.36f : 0.28f;
+            releaseCoeff_ = std::exp(-1.0f / (releaseTimeSec * sampleRate_));
+            hammerEnv_ = 0.14f * velocity_;
             hammerDecayCoeff_ = std::exp(-1.0f / (0.003f * sampleRate_));
             break;
         }
         case InstrumentType::STAGE_BASS: {
             attackRate_ = 1.0f / (0.0035f * sampleRate_);
-            decayCoeff_ = std::exp(-1.0f / (1.85f * sampleRate_));
-            brightDecayCoeff_ = std::exp(-1.0f / (0.20f * sampleRate_));
-            releaseCoeff_ = std::exp(-1.0f / (0.10f * sampleRate_));
-            hammerEnv_ = 0.22f * velocity_;
+            decayCoeff_ = std::exp(-1.0f / (2.15f * sampleRate_));
+            brightDecayCoeff_ = std::exp(-1.0f / (0.22f * sampleRate_));
+            releaseCoeff_ = std::exp(-1.0f / (0.18f * sampleRate_));
+            hammerEnv_ = 0.20f * velocity_;
             hammerDecayCoeff_ = std::exp(-1.0f / (0.005f * sampleRate_));
             break;
         }

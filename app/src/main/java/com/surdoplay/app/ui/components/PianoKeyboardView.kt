@@ -44,10 +44,13 @@ private class KeyLayoutCache {
     var whitePressedBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.WhiteKeyPressedTop, SurdoColors.WhiteKeyPressedBottom))
     var whiteHighlightBrush: Brush = Brush.verticalGradient(listOf(Color(0xFF158BFF), SurdoColors.AppleBlue))
     var whiteHighlightPressedBrush: Brush = Brush.verticalGradient(listOf(Color(0xFF006AE0), Color(0xFF0A84FF)))
+    var whiteSecondaryBrush: Brush = Brush.verticalGradient(listOf(Color(0xFF7D93AE), Color(0xFF6B7F99)))
+    var whiteSecondaryPressedBrush: Brush = Brush.verticalGradient(listOf(Color(0xFF5D718B), Color(0xFF6B7F99)))
     var whiteErrorBrush: Brush = Brush.verticalGradient(listOf(Color(0xFFFF453A), SurdoColors.AppleRed))
     var blackIdleBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.BlackKeyTop, SurdoColors.BlackKeyBottom))
     var blackPressedBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.BlackKeyPressedTop, SurdoColors.BlackKeyPressedBottom))
     var blackHighlightBrush: Brush = Brush.verticalGradient(listOf(Color(0xFF0A84FF), Color(0xFF005EC2)))
+    var blackSecondaryBrush: Brush = Brush.verticalGradient(listOf(Color(0xFF6B7F99), Color(0xFF4E6078)))
     var blackErrorBrush: Brush = Brush.verticalGradient(listOf(SurdoColors.AppleRed, Color(0xFFC91C14)))
     var shadowIdleBrush: Brush = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.14f), Color.Transparent))
     var shadowPressedBrush: Brush = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.28f), Color.Transparent))
@@ -113,6 +116,16 @@ private class KeyLayoutCache {
             startY = topInset,
             endY = h
         )
+        whiteSecondaryBrush = Brush.verticalGradient(
+            colors = listOf(Color(0xFF7D93AE), Color(0xFF6B7F99)),
+            startY = topInset,
+            endY = h
+        )
+        whiteSecondaryPressedBrush = Brush.verticalGradient(
+            colors = listOf(Color(0xFF5D718B), Color(0xFF6B7F99)),
+            startY = topInset,
+            endY = h
+        )
         whiteErrorBrush = Brush.verticalGradient(
             colors = listOf(Color(0xFFFF453A), SurdoColors.AppleRed),
             startY = topInset,
@@ -130,6 +143,11 @@ private class KeyLayoutCache {
         )
         blackHighlightBrush = Brush.verticalGradient(
             colors = listOf(Color(0xFF0A84FF), Color(0xFF005EC2)),
+            startY = topInset,
+            endY = topInset + blackHeight
+        )
+        blackSecondaryBrush = Brush.verticalGradient(
+            colors = listOf(Color(0xFF6B7F99), Color(0xFF4E6078)),
             startY = topInset,
             endY = topInset + blackHeight
         )
@@ -173,6 +191,7 @@ fun PianoKeyboardView(
     showFeltStrip: Boolean = true,
     keyBadges: Map<Int, String> = emptyMap(),
     subtleHighlightedNotes: Set<Int> = emptySet(),
+    secondaryHighlightedNotes: Set<Int> = emptySet(),
     splitAfterMidi: Int? = null
 ) {
     val currentWhiteNotes by rememberUpdatedState(visibleWhiteMidiNotes)
@@ -300,7 +319,8 @@ fun PianoKeyboardView(
             val isPressed = midi in pressedMidiNotes
             val isError = midi in errorMidiNotes
             val isHighlighted = midi in highlightedNotes
-            val isSubtleHighlighted = !isError && !isHighlighted && midi in subtleHighlightedNotes
+            val isSecondaryHighlighted = !isError && !isHighlighted && midi in secondaryHighlightedNotes
+            val isSubtleHighlighted = !isError && !isHighlighted && !isSecondaryHighlighted && midi in subtleHighlightedNotes
             val badgeText = keyBadges[midi]?.takeIf { it.isNotEmpty() }
                 ?: highlightedNotes[midi]?.toString()
 
@@ -313,6 +333,8 @@ fun PianoKeyboardView(
                 isError -> layoutCache.whiteErrorBrush
                 isHighlighted && isPressed -> layoutCache.whiteHighlightPressedBrush
                 isHighlighted -> layoutCache.whiteHighlightBrush
+                isSecondaryHighlighted && isPressed -> layoutCache.whiteSecondaryPressedBrush
+                isSecondaryHighlighted -> layoutCache.whiteSecondaryBrush
                 isPressed -> layoutCache.whitePressedBrush
                 else -> layoutCache.whiteIdleBrush
             }
@@ -364,7 +386,7 @@ fun PianoKeyboardView(
                 val badgeRadius = (keyWidth * 0.30f).coerceIn(9.dp.toPx(), 16.dp.toPx())
                 val centerX = keyLeft + keyWidth * 0.5f
                 val centerY = keyTop + keyHeight - badgeRadius - 12.dp.toPx()
-                if (!isHighlighted && !isError) {
+                if (!isHighlighted && !isSecondaryHighlighted && !isError) {
                     drawCircle(
                         color = SurdoColors.AppleBlue,
                         radius = badgeRadius + badgeOutlinePx,
@@ -377,6 +399,11 @@ fun PianoKeyboardView(
                     center = Offset(centerX, centerY)
                 )
                 drawIntoCanvas { canvas ->
+                    badgePaint.color = if (isSecondaryHighlighted) {
+                        android.graphics.Color.parseColor("#546780")
+                    } else {
+                        android.graphics.Color.parseColor("#0A84FF")
+                    }
                     badgePaint.textSize = badgeRadius * if (badgeText.length > 1) 0.95f else 1.25f
                     val baselineOffset = (badgePaint.descent() + badgePaint.ascent()) / 2f
                     canvas.nativeCanvas.drawText(
@@ -392,7 +419,7 @@ fun PianoKeyboardView(
                 val textY = keyTop + keyHeight - 10.dp.toPx()
                 drawIntoCanvas { canvas ->
                     labelPaint.textSize = (keyWidth * 0.28f).coerceIn(8.5.dp.toPx(), 12.dp.toPx())
-                    labelPaint.color = if (isHighlighted) {
+                    labelPaint.color = if (isHighlighted || isSecondaryHighlighted) {
                         android.graphics.Color.WHITE
                     } else {
                         android.graphics.Color.parseColor("#6E6E73")
@@ -415,7 +442,8 @@ fun PianoKeyboardView(
             val isPressed = midi in pressedMidiNotes
             val isError = midi in errorMidiNotes
             val isHighlighted = midi in highlightedNotes
-            val isSubtleHighlighted = !isError && !isHighlighted && midi in subtleHighlightedNotes
+            val isSecondaryHighlighted = !isError && !isHighlighted && midi in secondaryHighlightedNotes
+            val isSubtleHighlighted = !isError && !isHighlighted && !isSecondaryHighlighted && midi in subtleHighlightedNotes
             val badgeText = keyBadges[midi]?.takeIf { it.isNotEmpty() }
                 ?: highlightedNotes[midi]?.toString()
 
@@ -430,6 +458,7 @@ fun PianoKeyboardView(
             val bodyBrush = when {
                 isError -> layoutCache.blackErrorBrush
                 isHighlighted -> layoutCache.blackHighlightBrush
+                isSecondaryHighlighted -> layoutCache.blackSecondaryBrush
                 isPressed -> layoutCache.blackPressedBrush
                 else -> layoutCache.blackIdleBrush
             }
@@ -471,6 +500,11 @@ fun PianoKeyboardView(
                     center = Offset(cx, cy)
                 )
                 drawIntoCanvas { canvas ->
+                    badgePaint.color = if (isSecondaryHighlighted) {
+                        android.graphics.Color.parseColor("#546780")
+                    } else {
+                        android.graphics.Color.parseColor("#0A84FF")
+                    }
                     badgePaint.textSize = badgeRadius * if (badgeText.length > 1) 0.95f else 1.25f
                     val baselineOffset = (badgePaint.descent() + badgePaint.ascent()) / 2f
                     canvas.nativeCanvas.drawText(

@@ -45,6 +45,62 @@ class Stage4ScannerMathTest {
     }
 
     @Test
+    fun stepATightBandpassAttenuatesSubBassAndHiHatWhilePreservingMelody() {
+        val sr = 22050f
+        val len = 22050
+        // Mix 440 Hz melody + 40 Hz sub-bass kick + 5500 Hz hi-hat hiss, measure Goertzel magnitudes before & after
+        val samples = FloatArray(len) { i ->
+            (0.25 * sin(2.0 * PI * 440.0 * i / sr) +
+                0.25 * sin(2.0 * PI * 40.0 * i / sr) +
+                0.25 * sin(2.0 * PI * 5500.0 * i / sr)).toFloat()
+        }
+
+        fun magAt(buf: FloatArray, freqHz: Double): Double {
+            var re = 0.0
+            var im = 0.0
+            val start = buf.size / 2
+            val n = buf.size - start
+            for (i in start until buf.size) {
+                val angle = 2.0 * PI * freqHz * i / sr
+                re += buf[i] * kotlin.math.cos(angle)
+                im += buf[i] * sin(angle)
+            }
+            return sqrt(re * re + im * im) / n
+        }
+
+        ScannerMathKotlin.preprocessAudio(samples, sr)
+        val mag440 = magAt(samples, 440.0)
+        val mag40 = magAt(samples, 40.0)
+        val mag5500 = magAt(samples, 5500.0)
+
+        assertTrue("Expected 40 Hz kick attenuated strongly vs 440 Hz (40=$mag40, 440=$mag440)", mag40 < mag440 * 0.40)
+        assertTrue("Expected 5500 Hz hi-hat attenuated strongly vs 440 Hz (5500=$mag5500, 440=$mag440)", mag5500 < mag440 * 0.40)
+    }
+
+    @Test
+    fun stepCRaisedThresholdsRejectFaintReverbBleed() {
+        val frameMs = (256f * 1000f) / 22050f
+        val numFrames = 200
+        val pitches = 88
+        val onsets = FloatArray(numFrames * pitches)
+        val frames = FloatArray(numFrames * pitches)
+
+        // Faint reverb bleed (onset 0.46 < 0.54, frame 0.30 < 0.36) -> must be rejected
+        val bleedPitch = 72 - 21
+        onsets[20 * pitches + bleedPitch] = 0.46f
+        for (t in 20 until 45) frames[t * pitches + bleedPitch] = 0.30f
+
+        // Clear sustained melodic note (onset 0.85, frame 0.80, ~350 ms) -> must be kept
+        val clearPitch = 64 - 21
+        onsets[60 * pitches + clearPitch] = 0.85f
+        for (t in 60 until 92) frames[t * pitches + clearPitch] = 0.80f
+
+        val result = ScannerMathKotlin.postprocessActivations(onsets, frames, numFrames, frameMs)
+        assertTrue("Faint reverb bleed MIDI 72 must be filtered out", result.notes.none { it.midi == 72 })
+        assertTrue("Clear melodic note MIDI 64 must be preserved", result.notes.any { it.midi == 64 })
+    }
+
+    @Test
     fun stepCPostprocessFiltersGhostsDetectsKeyBpmAndSmoothChords() {
         val frameMs = (256f * 1000f) / 22050f // ~11.61 ms
         val numFrames = 700 // ~8.1 seconds

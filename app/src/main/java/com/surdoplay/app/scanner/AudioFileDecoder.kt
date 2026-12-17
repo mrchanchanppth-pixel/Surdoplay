@@ -5,6 +5,7 @@ import android.media.AudioFormat
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
 import kotlinx.coroutines.currentCoroutineContext
@@ -21,6 +22,7 @@ import kotlin.math.min
 data class DecodedAudioTrack(
     val songId: String,
     val displayTitle: String,
+    val metadataArtist: String? = null,
     val localFilePath: String,
     val monoPcm22k: FloatArray,
     val durationSeconds: Int,
@@ -57,7 +59,6 @@ object AudioFileDecoder {
     ): DecodedAudioTrack {
         val rawName = resolveFileName(context, uri)
         val ext = rawName.substringAfterLast('.', "m4a").lowercase().take(6)
-        val displayTitle = rawName.substringBeforeLast('.').ifBlank { "Imported Song" }
         val songId = "scan_${System.currentTimeMillis()}"
 
         // 1. Copy media file into app internal storage so saved songs always replay later
@@ -68,6 +69,10 @@ object AudioFileDecoder {
                 input.copyTo(output, bufferSize = 32 * 1024)
             }
         } ?: throw IOException("Unable to read selected file.")
+
+        // Extract clean audio metadata title & artist when available (never show raw long hashes)
+        val (metaTitle, metaArtist) = extractMetadataTitleAndArtist(localFile.absolutePath)
+        val displayTitle = MediaTitleFormatter.formatDisplayTitle(metaTitle, rawName)
 
         onProgress(0.15f)
 
@@ -221,6 +226,7 @@ object AudioFileDecoder {
             return DecodedAudioTrack(
                 songId = songId,
                 displayTitle = displayTitle,
+                metadataArtist = metaArtist,
                 localFilePath = localFile.absolutePath,
                 monoPcm22k = finalPcm,
                 durationSeconds = durationSec,
@@ -233,6 +239,20 @@ object AudioFileDecoder {
             runCatching { codec?.stop() }
             runCatching { codec?.release() }
             runCatching { extractor.release() }
+        }
+    }
+
+    private fun extractMetadataTitleAndArtist(filePath: String): Pair<String?, String?> {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(filePath)
+            val title = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)
+            val artist = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)
+            title to artist
+        } catch (_: Throwable) {
+            null to null
+        } finally {
+            runCatching { retriever.release() }
         }
     }
 

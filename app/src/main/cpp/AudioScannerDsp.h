@@ -30,16 +30,18 @@ struct ScanPostProcessResult {
 class AudioScannerDsp {
 public:
     /**
-     * Step A: Native C++ DSP Pre-Processing (Noise & Drum Cleanup)
-     * - 2nd-order Butterworth HPF at ~65 Hz (attenuates kick sub-bass & DC offset)
-     * - 2nd-order Butterworth LPF at ~4200 Hz (attenuates hi-hat/cymbal hiss)
+     * Step A: Native C++ DSP Pre-Processing (Melodic Bandpass + Percussion Cleanup)
+     * - Global DC-offset removal
+     * - 2nd-order Butterworth HPF at ~80 Hz (attenuates kick sub-bass thumps)
+     * - 2nd-order Butterworth LPF at ~2800 Hz (attenuates hi-hat/cymbal/noise hiss)
+     * - Gentle fast/slow envelope transient suppressor for drum hits & echoes
      * - RMS + Peak normalization for consistent AI input level
      */
     static void preprocessAudio(float* samples, int32_t length, float sampleRate = 22050.0f);
 
     /**
      * Step C: Native C++ Math Post-Processing
-     * - Polyphonic onset+frame note decoding & ghost artifact filtering (< 80 ms / low confidence)
+     * - Raised-threshold polyphonic onset+frame decoding (filters faint reverb bleed & vibrato ghosts)
      * - Onset-energy autocorrelation BPM estimation
      * - Krumhansl-Schmuckler musical key/scale detection
      * - Beat-synchronous weighted chromagram + Major/Minor/7/Maj7/m7 chord templates + hysteresis smoothing
